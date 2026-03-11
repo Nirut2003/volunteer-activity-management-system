@@ -1,0 +1,493 @@
+﻿@{
+    ViewData["Title"] = "ข่าวสารและกิจกรรม";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - IT MJU</title>
+
+    <link rel="stylesheet" href="~/css/Home.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" alt="Logo" />
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br />FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <nav class="nav">
+            <a asp-controller="Home" asp-action="Index">หน้าหลัก</a>
+            <a asp-controller="News" asp-action="ViewNewsUR">ข่าวและกิจกรรม</a>
+            <div class="dropdown">
+                <a class="dropdown-toggle">บริจาค</a>
+                <div class="dropdown-content">
+                    <a asp-controller="Donation" asp-action="DonationMoney">บริจาคเงิน</a>
+                    <a asp-controller="Donation" asp-action="DonationItems">บริจาคสิ่งของ</a>
+                </div>
+            </div>
+            <a asp-controller="Home" asp-action="ViewCertificate">ดูใบรับรองการบริจาค</a>
+            <a asp-controller="Home" asp-action="ViewPastActivity">ดูรูปภาพกิจกรรม</a>
+            <div class="dropdown">
+                <a class="dropdown-toggle">เข้าสู่ระบบ</a>
+                <div class="dropdown-content">
+                    <a asp-controller="ActivityManagerLogin" asp-action="Login">ผู้จัดการกิจกรรม</a>
+                    <a asp-controller="Student" asp-action="Login">นักศึกษา</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero-section">
+        <div class="slider-container">
+            <img src="https://appbit-storage.s3.ap-southeast-1.amazonaws.com/2025/10/e7UaNBk1Xcrhsuu28IIYhpMDDYFB2tr5rxq4UGYe.webp" class="active" />
+            <img src="~/images/banners/Banner2.png" />
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="stat-icon fas fa-users"></i>
+                <div class="stat-content">
+                    <h3>1,500+</h3>
+                    <p>นักศึกษาปัจจุบัน</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="stat-icon fas fa-graduation-cap"></i>
+                <div class="stat-content">
+                    <h3>5,000+</h3>
+                    <p>ศิษย์เก่าที่จบการศึกษา</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="stat-icon fas fa-chalkboard-teacher"></i>
+                <div class="stat-content">
+                    <h3>30+</h3>
+                    <p>อาจารย์ผู้เชี่ยวชาญ</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="stat-icon fas fa-trophy"></i>
+                <div class="stat-content">
+                    <h3>100+</h3>
+                    <p>โครงการและรางวัล</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Quick Access Section -->
+    <section class="quick-access-section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2>บริการและระบบต่างๆ</h2>
+                    <p>เข้าถึงบริการและระบบของสาขาได้อย่างรวดเร็ว</p>
+                </div>
+            </div>
+            <div class="quick-access-grid">
+                <div class="quick-card">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h4>ระบบลงทะเบียน</h4>
+                    <p>ลงทะเบียนเรียนออนไลน์</p>
+                </div>
+                <div class="quick-card">
+                    <i class="fas fa-book-open"></i>
+                    <h4>E-Learning</h4>
+                    <p>ระบบการเรียนการสอน</p>
+                </div>
+                <div class="quick-card">
+                    <i class="fas fa-file-alt"></i>
+                    <h4>ตรวจสอบเกรด</h4>
+                    <p>ดูผลการเรียน</p>
+                </div>
+                <div class="quick-card">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h4>ตารางสอบ</h4>
+                    <p>กำหนดการสอบ</p>
+                </div>
+                <div class="quick-card">
+                    <i class="fas fa-laptop-code"></i>
+                    <h4>Lab Online</h4>
+                    <p>ห้องปฏิบัติการ</p>
+                </div>
+                <div class="quick-card">
+                    <i class="fas fa-hands-helping"></i>
+                    <h4>ชุมนุมนักศึกษา</h4>
+                    <p>กิจกรรมชมรม</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured News -->
+    <section class="featured-section" style="display:none;" id="featured-section-wrapper">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2>ข่าวเด่นประจำวัน</h2>
+                    <p>ติดตามข่าวสารและกิจกรรมล่าสุดจากคณะเทคโนโลยีสารสนเทศ</p>
+                </div>
+            </div>
+            <div class="featured-grid" id="featured-news-container">
+                <p style="text-align:center;">กำลังโหลดข้อมูล...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW: Upcoming Events Timeline -->
+    <section class="events-section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h2>กิจกรรมที่กำลังจะมาถึง</h2>
+                    <p>ติดตามกิจกรรมและอีเวนต์ที่น่าสนใจในเดือนนี้</p>
+                </div>
+            </div>
+            <div class="events-timeline">
+                <div class="event-item">
+                    <div class="event-date">
+                        <div class="day">20</div>
+                        <div class="month">ม.ค.</div>
+                    </div>
+                    <div class="event-content">
+                        <h4>Workshop: Introduction to AI</h4>
+                        <p>เรียนรู้พื้นฐาน AI และ Machine Learning กับวิทยากรผู้เชี่ยวชาญ</p>
+                        <div class="event-meta">
+                            <span><i class="fas fa-clock"></i> 13:00 - 16:00 น.</span>
+                            <span><i class="fas fa-map-marker-alt"></i> ห้องปฏิบัติการ IT</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-date">
+                        <div class="day">25</div>
+                        <div class="month">ม.ค.</div>
+                    </div>
+                    <div class="event-content">
+                        <h4>IT Hackathon 2025</h4>
+                        <p>การแข่งขันพัฒนาโปรแกรมระดับคณะ ลุ้นรางวัลมูลค่ารวมกว่า 50,000 บาท</p>
+                        <div class="event-meta">
+                            <span><i class="fas fa-clock"></i> 08:00 - 18:00 น.</span>
+                            <span><i class="fas fa-map-marker-alt"></i> อาคารคณะวิทยาศาสตร์</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-date">
+                        <div class="day">30</div>
+                        <div class="month">ม.ค.</div>
+                    </div>
+                    <div class="event-content">
+                        <h4>IT Career Day</h4>
+                        <p>พบกับบริษัทชั้นนำและโอกาสในการทำงานด้าน IT</p>
+                        <div class="event-meta">
+                            <span><i class="fas fa-clock"></i> 09:00 - 16:00 น.</span>
+                            <span><i class="fas fa-map-marker-alt"></i> หอประชุมใหญ่</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section">
+        <div class="about-grid">
+            <div class="about-content">
+                <h2>เกี่ยวกับสาขาเทคโนโลยีสารสนเทศ</h2>
+                <p>สาขาวิชาเทคโนโลยีสารสนเทศ คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้ มุ่งเน้นการผลิตบุคลากรที่มีความรู้ความสามารถทางด้านเทคโนโลยีสารสนเทศ พร้อมทักษะการคิดวิเคราะห์และการแก้ปัญหาอย่างสร้างสรรค์</p>
+                <p>เราให้ความสำคัญกับการเรียนรู้ผ่านการปฏิบัติจริง การทำงานเป็นทีม และการพัฒนาโครงงานที่สามารถนำไปใช้ประโยชน์ได้จริง</p>
+                <div class="about-features">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>หลักสูตรทันสมัยตามมาตรฐานสากล</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>อาจารย์ผู้เชี่ยวชาญและมีประสบการณ์</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>ห้องปฏิบัติการที่ทันสมัยและครบครัน</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>โอกาสฝึกงานกับบริษัทชั้นนำ</span>
+                    </div>
+                </div>
+            </div>
+            <div class="about-image">
+                <img src="https://via.placeholder.com/600x400/c00/ffffff?text=IT+Department" alt="IT Department" />
+            </div>
+        </div>
+    </section>
+
+    <!--  NEW: Achievements Section -->
+    <section class="achievements-section">
+        <div class="container">
+            <div class="section-header" style="text-align: center;">
+                <div style="margin: 0 auto;">
+                    <h2 style="color: white;">ความสำเร็จของเรา</h2>
+                    <p style="color: rgba(255,255,255,0.9);">ผลงานและรางวัลที่ภาคภูมิใจ</p>
+                </div>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card">
+                    <i class="fas fa-medal"></i>
+                    <h4>รางวัลระดับชาติ</h4>
+                    <p>20+ รางวัลจากการแข่งขัน</p>
+                </div>
+                <div class="achievement-card">
+                    <i class="fas fa-project-diagram"></i>
+                    <h4>โครงงานนวัตกรรม</h4>
+                    <p>50+ โครงงานที่ใช้งานได้จริง</p>
+                </div>
+                <div class="achievement-card">
+                    <i class="fas fa-handshake"></i>
+                    <h4>พันธมิตรธุรกิจ</h4>
+                    <p>30+ บริษัทพันธมิตร</p>
+                </div>
+                <div class="achievement-card">
+                    <i class="fas fa-briefcase"></i>
+                    <h4>อัตราการมีงานทำ</h4>
+                    <p>95% หลังจบการศึกษา</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- News Grid -->
+    <main class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="main-title">ข่าวสารและประชาสัมพันธ์</h2>
+            </div>
+            <a asp-controller="News" asp-action="ViewNewsUR" class="view-all-btn">
+                ดูทั้งหมด <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="news-grid" id="main-news-container">
+            <p>กำลังโหลดข้อมูล...</p>
+        </div>
+    </main>
+
+    <!-- NEW: Partners Section -->
+    <section class="partners-section">
+        <div class="container">
+            <div class="section-header" style="text-align: center;">
+                <div style="margin: 0 auto;">
+                    <h2>พันธมิตรและความร่วมมือ</h2>
+                    <p>บริษัทและองค์กรชั้นนำที่ร่วมสนับสนุน</p>
+                </div>
+            </div>
+            <div class="partners-grid">
+                <div class="partner-card">
+                    <i class="fab fa-microsoft" style="font-size: 3rem; color: #c00;"></i>
+                </div>
+                <div class="partner-card">
+                    <i class="fab fa-google" style="font-size: 3rem; color: #c00;"></i>
+                </div>
+                <div class="partner-card">
+                    <i class="fab fa-aws" style="font-size: 3rem; color: #c00;"></i>
+                </div>
+                <div class="partner-card">
+                    <i class="fab fa-apple" style="font-size: 3rem; color: #c00;"></i>
+                </div>
+                <div class="partner-card">
+                    <i class="fab fa-facebook" style="font-size: 3rem; color: #c00;"></i>
+                </div>
+                <div class="partner-card">
+                    <i class="fab fa-adobe" style="font-size: 3rem; color: #c00;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>ร่วมเป็นส่วนหนึ่งกับเรา</h2>
+            <p>เริ่มต้นเส้นทางสู่ความสำเร็จในโลกของเทคโนโลยีสารสนเทศ</p>
+            <div class="cta-buttons">
+                <a href="#" class="btn-primary-cta">
+                    <i class="fas fa-info-circle"></i> เกี่ยวกับหลักสูตร
+                </a>
+                <a href="#" class="btn-secondary-cta">
+                    <i class="fas fa-phone"></i> ติดต่อเรา
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ติดต่อเรา</h3>
+                <p><i class="fas fa-map-marker-alt"></i> คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้</p>
+                <p><i class="fas fa-phone"></i> 053-873-000</p>
+                <p><i class="fas fa-envelope"></i> it@mju.ac.th</p>
+            </div>
+            <div class="footer-section">
+                <h3>ลิงก์ด่วน</h3>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">หน้าหลัก</a></li>
+                    <li><a asp-controller="News" asp-action="ViewNewsUR">ข่าวสาร</a></li>
+                    <li><a asp-controller="Certificate" asp-action="Index">ใบรับรอง</a></li>
+                    <li><a asp-controller="Home" asp-action="ViewPastActivity">กิจกรรม</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>ติดตามเรา</h3>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/IT.Major.MJU"><i class="fab fa-facebook"></i></a>
+                    <a href=" https://www.instagram.com/itscimju/ "><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/c/itsciMaejoUniversity"><i class="fab fa-youtube"></i></a>
+                    <a href="#"><i class="fab fa-line"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Information Technology, Faculty of Science, Maejo University. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Slider
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slider-container img');
+
+        function showSlide() {
+            slides.forEach(slide => slide.classList.remove('active'));
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        setInterval(showSlide, 5000);
+
+        // Load News
+        document.addEventListener("DOMContentLoaded", function () {
+            loadNewsData();
+        });
+
+        async function loadNewsData() {
+            try {
+                const response = await fetch('/api/home/news');
+                if (!response.ok) throw new Error('Network response was not ok');
+
+                const allNews = await response.json();
+                const featuredNews = allNews.slice(0, 3);
+                const mainNews = allNews.slice(3);
+
+                renderFeatured(featuredNews);
+                renderMainList(mainNews);
+            } catch (error) {
+                console.error('Error loading news:', error);
+                document.getElementById('featured-news-container').innerHTML = '<p style="color: #c00;">ไม่สามารถโหลดข้อมูลได้</p>';
+            }
+        }
+
+        function renderFeatured(newsList) {
+            const container = document.getElementById('featured-news-container');
+            const wrapper = document.getElementById('featured-section-wrapper');
+
+            if (newsList.length === 0) {
+                wrapper.style.display = 'none';
+                return;
+            }
+
+            wrapper.style.display = 'block';
+            container.innerHTML = '';
+
+            newsList.forEach(news => {
+                const imageUrl = (news.newsImages && news.newsImages.length > 0)
+                    ? news.newsImages[0].imageUrl
+                    : '/images/default-news.png';
+
+                const date = new Date(news.newsDate);
+                const dateStr = date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                const html = `
+                    <div class="featured-card">
+                        <div class="featured-image">
+                            <img src="${imageUrl}" alt="${news.newsTitle}" onerror="this.src='/images/default-placeholder.png'" />
+                            <div class="featured-badge">${news.newsType || 'ทั่วไป'}</div>
+                        </div>
+                        <div class="featured-content">
+                            <span class="featured-date">
+                                <i class="far fa-calendar"></i> ${dateStr}
+                            </span>
+                            <h3>${news.newsTitle}</h3>
+                            <p>${truncateText(news.newsContent, 120)}</p>
+                            <a href="/News/Detail/${news.newsId}" class="featured-link">
+                                อ่านเพิ่มเติม <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+                function renderMainList(newsList) {
+            const container = document.getElementById('main-news-container');
+            container.innerHTML = '';
+
+            if (newsList.length === 0) {
+                // ถ้าไม่มีข่าวเหลือให้แสดงในส่วนนี้ ก็อาจจะปล่อยว่างไว้
+                return;
+            }
+
+            newsList.forEach(news => {
+                 const imageUrl = (news.newsImages && news.newsImages.length > 0)
+                                ? news.newsImages[0].imageUrl
+                                : '/images/default-news.png';
+
+                const date = new Date(news.newsDate);
+                const dateStr = date.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+                const html = `
+                    <div class="news-card">
+                        <div class="news-image">
+                            <img src="${imageUrl}" alt="${news.newsTitle}" onerror="this.src='/images/default-placeholder.png'" />
+                            <div class="news-overlay">
+                                <span class="tag">${news.newsType || 'ทั่วไป'}</span>
+                            </div>
+                        </div>
+                        <div class="news-content">
+                            <span class="news-date">
+                                <i class="far fa-calendar"></i> ${dateStr}
+                            </span>
+                            <h3>${news.newsTitle}</h3>
+                            <p>${truncateText(news.newsContent, 100)}</p>
+                            <a href="/News/Detail/${news.newsId}" class="btn-readmore">
+                                อ่านเพิ่มเติม <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // ฟังก์ชันตัดคำ (แทน Substring ใน C#)
+        function truncateText(text, length) {
+            if (!text) return '';
+            if (text.length <= length) return text;
+            return text.substring(0, length) + '...';
+        }
+    </script>
+</body>
+</html>

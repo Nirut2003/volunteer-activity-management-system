@@ -1,0 +1,712 @@
+﻿@model Project.Models.DonationModel
+
+@{
+    ViewData["Title"] = "อัปโหลดใบรับรองการบริจาค - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/ViewDonation.css" asp-append-version="true" />
+    <style>
+        /* Additional styles specific to upload page */
+        .upload-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, #f6f9fc 0%, #eef2f7 100%);
+            border-left: 4px solid #4299e1;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+            .info-row:last-child {
+                border-bottom: none;
+            }
+
+        .info-label {
+            font-weight: 600;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+        }
+
+            .info-label i {
+                margin-right: 10px;
+                color: #4299e1;
+                font-size: 1.1rem;
+            }
+
+        .info-value {
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .amount-highlight {
+            color: #48bb78;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .upload-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .upload-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+            .upload-label i {
+                margin-right: 10px;
+                color: #4299e1;
+            }
+
+        .file-upload-wrapper {
+            position: relative;
+            border: 3px dashed #cbd5e0;
+            border-radius: 15px;
+            padding: 50px 40px;
+            text-align: center;
+            background: #f7fafc;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+            .file-upload-wrapper:hover {
+                border-color: #4299e1;
+                background: #edf2f7;
+                transform: translateY(-2px);
+            }
+
+            .file-upload-wrapper.dragover {
+                border-color: #48bb78;
+                background: #f0fff4;
+                transform: scale(1.02);
+            }
+
+        .file-upload-icon {
+            font-size: 3.5rem;
+            color: #a0aec0;
+            margin-bottom: 20px;
+        }
+
+        .file-upload-text {
+            color: #718096;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+
+            .file-upload-text strong {
+                color: #4299e1;
+                cursor: pointer;
+            }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-requirements {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            margin-top: 15px;
+        }
+
+        .selected-file {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f0fff4;
+            border: 2px solid #48bb78;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+            .selected-file.show {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .file-icon {
+            font-size: 2.5rem;
+            color: #48bb78;
+            margin-right: 20px;
+        }
+
+        .file-details h6 {
+            margin: 0;
+            color: #2d3748;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .file-details p {
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .remove-file {
+            background: #fc8181;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+            .remove-file:hover {
+                background: #f56565;
+                transform: scale(1.05);
+            }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-submit {
+            flex: 1;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-submit:hover:not(:disabled) {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(72, 187, 120, 0.3);
+            }
+
+            .btn-submit:disabled {
+                background: #cbd5e0;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            .btn-submit .spinner-border {
+                display: none;
+                width: 20px;
+                height: 20px;
+                margin-right: 10px;
+            }
+
+            .btn-submit.loading .spinner-border {
+                display: inline-block;
+            }
+
+        .btn-cancel {
+            flex: 1;
+            background: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-cancel:hover {
+                background: #cbd5e0;
+                color: #2d3748;
+                transform: translateY(-2px);
+            }
+
+        .preview-section {
+            margin-top: 25px;
+            display: none;
+        }
+
+            .preview-section.show {
+                display: block;
+                animation: fadeIn 0.3s ease;
+            }
+
+        .preview-wrapper {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            background: #f7fafc;
+            text-align: center;
+        }
+
+            .preview-wrapper img {
+                max-width: 100%;
+                max-height: 400px;
+                border-radius: 10px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            .preview-wrapper embed {
+                width: 100%;
+                height: 500px;
+                border-radius: 10px;
+            }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+            .loading-overlay.show {
+                display: flex;
+            }
+
+        .loading-spinner {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+            .loading-spinner .spinner-border {
+                width: 3rem;
+                height: 3rem;
+                color: #4299e1;
+            }
+
+            .loading-spinner p {
+                margin-top: 15px;
+                margin-bottom: 0;
+                color: #2d3748;
+                font-weight: 600;
+            }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900" alt="IT Logo">
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <nav class="nav-menu">
+                <a asp-controller="Activity" asp-action="Index">
+                    <i class="fas fa-home"></i> หน้าหลัก
+                </a>
+                <a asp-controller="Activity" asp-action="AddNewActivity">
+                    <i class="fas fa-plus-circle"></i> เพิ่มกิจกรรม
+                </a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropbtn">
+                        <i class="fas fa-database"></i> จัดการข้อมูล <i class="fas fa-caret-down ms-1"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        <a asp-controller="Activity" asp-action="ImportStudent">
+                            เพิ่มข้อมูลนักศึกษา
+                        </a>
+                        <a asp-controller="Activity" asp-action="AddInformation">
+                            <i class="fas fa-calendar-plus"></i> เพิ่มข้อมูลกิจกรรม
+                        </a>
+                    </div>
+                </div>
+
+                <a asp-controller="Activity" asp-action="CheckStatus">
+                    <i class="fas fa-user-check"></i> ตรวจสอบผู้สมัคร
+                </a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropbtn active">
+                        <i class="fas fa-hand-holding-heart"></i> ข้อมูลบริจาค <i class="fas fa-caret-down ms-1"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        <a asp-controller="Donation" asp-action="ViewDonationMoney">
+                            <i class="fas fa-coins"></i> บริจาคเงิน
+                        </a>
+                        <a asp-controller="Donation" asp-action="ViewDonationItem">
+                            <i class="fas fa-box"></i> บริจาคสิ่งของ
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="dropdown user-dropdown">
+                <a class="user-btn dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle"></i> @ViewBag.ManagerName
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <form asp-controller="ActivityManagerLogin" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <div class="content-container">
+            <div class="upload-wrapper">
+
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-header-content">
+                        <div class="page-icon">
+                            <i class="fas fa-file-certificate"></i>
+                        </div>
+                        <div>
+                            <h1 class="page-title">อัปโหลดใบรับรองการบริจาค</h1>
+                            <p class="page-subtitle">อัปโหลดเอกสารใบรับรองการบริจาคเงินเพื่อหักลดหย่อนภาษี</p>
+                        </div>
+                    </div>
+                </div>
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger" style="border-radius: 12px;">
+                        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+                    </div>
+                }
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success" style="border-radius: 12px;">
+                        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                    </div>
+                }
+
+                <!-- Donor Information Card -->
+                <div class="info-card">
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i>
+                            ผู้บริจาค
+                        </div>
+                        <div class="info-value">@Model.Donator?.Name @Model.Donator?.Surname</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-id-card"></i>
+                            เลขประจำตัวผู้เสียภาษี
+                        </div>
+                        <div class="info-value">@(Model.Donator?.TaxId ?? "-")</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calendar-day"></i>
+                            กิจกรรม
+                        </div>
+                        <div class="info-value">@Model.Activity?.ActivityName</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-coins"></i>
+                            จำนวนเงินบริจาค
+                        </div>
+                        <div class="info-value amount-highlight">@Model.DonationAmount?.ToString("N2") บาท</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calendar-alt"></i>
+                            วันที่บริจาค
+                        </div>
+                        <div class="info-value">@Model.DonationDate?.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("th-TH"))</div>
+                    </div>
+                </div>
+
+                <!-- Upload Form -->
+                <form id="uploadForm">
+                    <input type="hidden" id="donationId" value="@Model.DonationId" />
+
+                    <div class="upload-section">
+                        <div class="upload-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            อัปโหลดไฟล์ใบรับรอง
+                        </div>
+
+                        <div class="file-upload-wrapper" id="fileUploadWrapper">
+                            <i class="fas fa-file-upload file-upload-icon"></i>
+                            <div class="file-upload-text">
+                                <strong>คลิกเพื่อเลือกไฟล์</strong> หรือลากไฟล์มาวางที่นี่
+                            </div>
+                            <div class="file-requirements">
+                                รองรับไฟล์: PDF, JPG, JPEG, PNG | ขนาดไม่เกิน 10 MB
+                            </div>
+                            <input type="file" id="certificateFile" class="file-input" accept=".pdf,.jpg,.jpeg,.png" required>
+                        </div>
+
+                        <div class="selected-file" id="selectedFile">
+                            <div class="file-info">
+                                <i class="fas fa-file-pdf file-icon" id="fileIcon"></i>
+                                <div class="file-details">
+                                    <h6 id="fileName">ชื่อไฟล์</h6>
+                                    <p id="fileSize">ขนาดไฟล์</p>
+                                </div>
+                            </div>
+                            <button type="button" class="remove-file" id="removeFile">
+                                <i class="fas fa-times me-1"></i>ลบ
+                            </button>
+                        </div>
+
+                        <div class="preview-section" id="previewSection">
+                            <div class="upload-label">
+                                <i class="fas fa-eye"></i>
+                                ตัวอย่างไฟล์
+                            </div>
+                            <div class="preview-wrapper" id="previewWrapper"></div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <a asp-controller="Donation" asp-action="ViewDonationMoney" class="btn-cancel">
+                            <i class="fas fa-times me-2"></i>ยกเลิก
+                        </a>
+                        <button type="submit" class="btn-submit" id="submitBtn" disabled>
+                            <span class="spinner-border" role="status" aria-hidden="true"></span>
+                            <span class="button-text"><i class="fas fa-upload me-2"></i>อัปโหลดใบรับรอง</span>
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <p>© 2025 Information Technology, Faculty of Science, Maejo University</p>
+            <div class="footer-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-line"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p>กำลังอัปโหลด...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const fileInput = document.getElementById('certificateFile');
+        const fileUploadWrapper = document.getElementById('fileUploadWrapper');
+        const selectedFile = document.getElementById('selectedFile');
+        const removeFileBtn = document.getElementById('removeFile');
+        const submitBtn = document.getElementById('submitBtn');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const fileIcon = document.getElementById('fileIcon');
+        const previewSection = document.getElementById('previewSection');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const uploadForm = document.getElementById('uploadForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const donationId = document.getElementById('donationId').value;
+
+        fileUploadWrapper.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        fileUploadWrapper.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadWrapper.classList.add('dragover');
+        });
+
+        fileUploadWrapper.addEventListener('dragleave', () => {
+            fileUploadWrapper.classList.remove('dragover');
+        });
+
+        fileUploadWrapper.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadWrapper.classList.remove('dragover');
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelect();
+            }
+        });
+
+        removeFileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            fileInput.value = '';
+            selectedFile.classList.remove('show');
+            previewSection.classList.remove('show');
+            submitBtn.disabled = true;
+        });
+
+        function handleFileSelect() {
+            const file = fileInput.files[0];
+
+            if (!file) return;
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert('ไฟล์มีขนาดใหญ่เกิน 10 MB');
+                fileInput.value = '';
+                return;
+            }
+
+            const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('รองรับเฉพาะไฟล์ PDF, JPG, JPEG และ PNG เท่านั้น');
+                fileInput.value = '';
+                return;
+            }
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+
+            if (file.type.includes('pdf')) {
+                fileIcon.className = 'fas fa-file-pdf file-icon';
+                fileIcon.style.color = '#f56565';
+            } else {
+                fileIcon.className = 'fas fa-file-image file-icon';
+                fileIcon.style.color = '#48bb78';
+            }
+
+            selectedFile.classList.add('show');
+            submitBtn.disabled = false;
+
+            showPreview(file);
+        }
+
+        function showPreview(file) {
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                previewWrapper.innerHTML = '';
+
+                if (file.type.includes('pdf')) {
+                    const embed = document.createElement('embed');
+                    embed.src = e.target.result;
+                    embed.type = 'application/pdf';
+                    previewWrapper.appendChild(embed);
+                } else if (file.type.includes('image')) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    previewWrapper.appendChild(img);
+                }
+
+                previewSection.classList.add('show');
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+
+        uploadForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!fileInput.files[0]) {
+                alert('กรุณาเลือกไฟล์ใบรับรอง');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('loading');
+            loadingOverlay.classList.add('show');
+
+            try {
+                const formData = new FormData();
+                formData.append('certificateFile', fileInput.files[0]);
+
+                const response = await fetch(`/api/donations/${donationId}/upload-certificate`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                   if (result.success) {
+                        window.location.href = '/Activity/Index?success=true';
+                } else {
+                    alert(result.message || 'เกิดข้อผิดพลาดในการอัปโหลด');
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('loading');
+                    loadingOverlay.classList.remove('show');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('เกิดข้อผิดพลาดในการอัปโหลด กรุณาลองใหม่อีกครั้ง');
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('loading');
+                loadingOverlay.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+﻿@model Project.Models.ActivityModel
+
+@{
+    ViewData["Title"] = "แก้ไขกิจกรรม - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/png" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="~/css/EditActivity.css" asp-append-version="true" />
+
+    <style>
+        /* เพิ่ม CSS สำหรับแสดงรูปภาพเดิม */
+        .existing-images-container {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .existing-images-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .existing-images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .existing-image-item {
+            position: relative;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+        }
+
+            .existing-image-item img {
+                width: 100%;
+                height: 150px;
+                object-fit: cover;
+                display: block;
+            }
+
+        .delete-image-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+            .delete-image-btn:hover {
+                background: rgba(220, 53, 69, 1);
+                transform: scale(1.1);
+            }
+
+        .deleted-image {
+            opacity: 0.4;
+            filter: grayscale(100%);
+        }
+
+        .deleted-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <div class="container-fluid-custom">
+            <div class="logo-container">
+                <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900" alt="IT Logo">
+                <div class="logo-text">
+                    INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+                </div>
+            </div>
+
+            <div class="nav-menu">
+                <a asp-controller="Activity" asp-action="Index">หน้าหลัก</a>
+                <a asp-controller="Activity" asp-action="AddNewActivity">เพิ่มกิจกรรมใหม่</a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropbtn">เพิ่มข้อมูลนักศึกษา/กิจกรรม <span class="caret">▼</span></a>
+                    <div class="dropdown-content">
+                        <a asp-controller="Activity" asp-action="ImportStudent">
+                            เพิ่มข้อมูลนักศึกษา
+                        </a>
+                        <a asp-controller="ActivityInfo" asp-action="Add">เพิ่มข้อมูลกิจกรรม</a>
+                    </div>
+                </div>
+
+                <a asp-controller="Activity" asp-action="CheckStatus">ตรวจสอบผู้สมัคร</a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropbtn">ข้อมูลการบริจาค <span class="caret">▼</span></a>
+                    <div class="dropdown-content">
+                        <a asp-controller="Donation" asp-action="Money">ข้อมูลการบริจาคเงิน</a>
+                        <a asp-controller="Donation" asp-action="Item">ข้อมูลการบริจาคสิ่งของ</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Menu -->
+            <div class="dropdown ms-3">
+                <a class="btn btn-light d-flex align-items-center dropdown-toggle"
+                   href="#" role="button" id="userMenu" data-bs-toggle="dropdown"
+                   aria-expanded="false" style="color: #000; font-weight: bold;">
+                    <i class="fas fa-user-circle me-2"></i> @User.Identity.Name
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                    <li>
+                        <form method="post" asp-controller="ActivityManagerLogin" asp-action="Logout">
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content-form">
+        <h2 class="form-header">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+            </svg>
+            <span>แก้ไขกิจกรรม</span>
+        </h2>
+
+        <form id="editActivityForm" asp-action="EditActivity" method="post" enctype="multipart/form-data" class="form-grid">
+            <input type="hidden" asp-for="ActivityId" />
+
+            <!-- ชื่อกิจกรรม -->
+            <div class="form-group">
+                <label asp-for="ActivityName">ชื่อกิจกรรม</label>
+                <input asp-for="ActivityName" type="text" id="activityName" placeholder="ใส่ชื่อกิจกรรม" maxlength="255" required>
+                <span class="text-danger" id="activityNameError"></span>
+                <span asp-validation-for="ActivityName" class="text-danger"></span>
+            </div>
+
+            <!-- รายละเอียดกิจกรรม -->
+            <div class="form-group">
+                <label asp-for="ActivityDetail">รายละเอียดกิจกรรม</label>
+                <textarea asp-for="ActivityDetail" id="activityDetail" placeholder="ใส่รายละเอียดกิจกรรม" maxlength="255" required></textarea>
+                <span class="text-danger" id="activityDetailError"></span>
+                <span asp-validation-for="ActivityDetail" class="text-danger"></span>
+            </div>
+
+            <!-- วันที่เริ่มต้นกิจกรรม -->
+            <div class="form-group">
+                <label asp-for="StartDate">วันที่เริ่มต้นกิจกรรม</label>
+                <input asp-for="StartDate" type="date" id="startDate" required onchange="showDateBE(this, 'startDateBE')">
+                <span class="text-danger" id="startDateError"></span>
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+                <div id="startDateBE" style="margin-top:5px; color:#555;"></div>
+            </div>
+
+            <!-- ประเภทการบริจาค -->
+            <div class="form-group">
+                <label asp-for="DonationType">ประเภทการบริจาค</label>
+                <input asp-for="DonationType" type="text" id="donationType" placeholder="เช่น บริจาคเงิน, สิ่งของ" maxlength="255" required>
+                <span class="text-danger" id="donationTypeError"></span>
+                <span asp-validation-for="DonationType" class="text-danger"></span>
+            </div>
+
+            <!-- วันที่หมดเขตการสมัคร -->
+            <div class="form-group">
+                <label asp-for="SubmissionDeadline">วันที่หมดเขตการสมัคร</label>
+                <input asp-for="SubmissionDeadline" type="date" id="regEndDate" required onchange="showDateBE(this, 'regEndDateBE')">
+                <span class="text-danger" id="regEndDateError"></span>
+                <span asp-validation-for="SubmissionDeadline" class="text-danger"></span>
+                <div id="regEndDateBE" style="margin-top:5px; color:#555;"></div>
+            </div>
+
+            <!-- รายละเอียดการบริจาค -->
+            <div class="form-group">
+                <label asp-for="DonationDetail">รายละเอียดการบริจาค</label>
+                <textarea asp-for="DonationDetail" id="donationDetail" placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับการบริจาค" required></textarea>
+                <span class="text-danger" id="donationDetailError"></span>
+                <span asp-validation-for="DonationDetail" class="text-danger"></span>
+            </div>
+
+            <!-- สถานที่จัดกิจกรรม -->
+            <div class="form-group">
+                <label asp-for="ActivityLocation">สถานที่จัดกิจกรรม</label>
+                <input asp-for="ActivityLocation" type="text" id="location" placeholder="ใส่สถานที่จัดกิจกรรม" required>
+                <span class="text-danger" id="locationError"></span>
+                <span asp-validation-for="ActivityLocation" class="text-danger"></span>
+            </div>
+
+            <!-- แสดงรูปภาพเดิม -->
+            <div class="form-group full-width" id="existingImagesSection">
+                <label>รูปภาพกิจกรรมปัจจุบัน</label>
+                <div class="existing-images-container">
+                    <div class="existing-images-title">รูปภาพที่มีอยู่</div>
+                    <div class="existing-images-grid" id="existingImagesGrid">
+                        @if (ViewBag.ExistingImages != null)
+                        {
+                            @foreach (var img in ViewBag.ExistingImages)
+                            {
+                                <div class="existing-image-item" data-image-id="@img.Id">
+                                    <img src="@img.ImageUrl" alt="Activity Image">
+                                    <button type="button" class="delete-image-btn" onclick="markImageForDeletion(@img.Id)" title="ลบรูปภาพนี้">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <p style="color: #666; grid-column: 1/-1;">ไม่มีรูปภาพ</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Hidden input เก็บ ID ของรูปที่จะลบ -->
+                <input type="hidden" id="deletedImageIds" name="DeletedImageIds" value="" />
+            </div>
+
+            <!-- อัปโหลดรูปภาพใหม่ -->
+            <div class="form-group full-width">
+                <label for="activityImage">อัปโหลดรูปภาพใหม่ (ถ้าต้องการเพิ่ม)</label>
+                <input type="file" id="activityImage" name="ActivityImages" accept="image/*" onchange="previewImages(event)" multiple style="display: none;">
+                <label for="activityImage" class="upload-button">อัปโหลดรูปภาพเพิ่มเติม</label>
+
+                <div id="imagePreviewContainer" style="margin-top: 10px; display: none;">
+                    <p>รูปภาพใหม่ที่จะอัปโหลด:</p>
+                    <div id="imagePreviewList"></div>
+                    <a href="javascript:void(0);" class="cancel-upload-button" onclick="clearImagePreview()">ยกเลิกรูปภาพใหม่</a>
+                </div>
+            </div>
+
+            <div class="submit-button-container">
+                <button type="submit" class="submit-button">บันทึกการแก้ไข</button>
+                <a asp-controller="Activity" asp-action="Index" class="submit-button" style="background: #6c757d;">ยกเลิก</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        © 2025 Information Technology, Faculty of Science, Maejo University
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // เก็บ ID ของรูปที่จะลบ
+        let deletedImages = [];
+
+        // ฟังก์ชันทำเครื่องหมายรูปที่จะลบ
+        function markImageForDeletion(imageId) {
+            Swal.fire({
+                title: 'ยืนยันการลบรูปภาพ?',
+                text: "รูปภาพนี้จะถูกลบเมื่อบันทึกการแก้ไข",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'ลบ',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // เพิ่ม ID เข้า array
+                    if (!deletedImages.includes(imageId)) {
+                        deletedImages.push(imageId);
+                        document.getElementById('deletedImageIds').value = deletedImages.join(',');
+                    }
+
+                    // เปลี่ยนสถานะรูปภาพ
+                    const imageItem = document.querySelector(`[data-image-id="${imageId}"]`);
+                    const img = imageItem.querySelector('img');
+                    const deleteBtn = imageItem.querySelector('.delete-image-btn');
+
+                    img.classList.add('deleted-image');
+                    deleteBtn.innerHTML = '<i class="fas fa-undo"></i>';
+                    deleteBtn.onclick = () => unmarkImageForDeletion(imageId);
+                    deleteBtn.title = 'ยกเลิกการลบ';
+                    deleteBtn.style.background = 'rgba(40, 167, 69, 0.9)';
+
+                    // เพิ่ม overlay
+                    const overlay = document.createElement('div');
+                    overlay.className = 'deleted-overlay';
+                    overlay.textContent = 'จะถูกลบ';
+                    imageItem.appendChild(overlay);
+
+                    Swal.fire('ทำเครื่องหมายแล้ว', 'รูปภาพจะถูกลบเมื่อบันทึกการแก้ไข', 'success');
+                }
+            });
+        }
+
+        // ฟังก์ชันยกเลิกการลบรูป
+        function unmarkImageForDeletion(imageId) {
+            deletedImages = deletedImages.filter(id => id !== imageId);
+            document.getElementById('deletedImageIds').value = deletedImages.join(',');
+
+            const imageItem = document.querySelector(`[data-image-id="${imageId}"]`);
+            const img = imageItem.querySelector('img');
+            const deleteBtn = imageItem.querySelector('.delete-image-btn');
+            const overlay = imageItem.querySelector('.deleted-overlay');
+
+            img.classList.remove('deleted-image');
+            deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+            deleteBtn.onclick = () => markImageForDeletion(imageId);
+            deleteBtn.title = 'ลบรูปภาพนี้';
+            deleteBtn.style.background = 'rgba(220, 53, 69, 0.9)';
+
+            if (overlay) overlay.remove();
+
+            Swal.fire('ยกเลิกแล้ว', 'รูปภาพจะไม่ถูกลบ', 'info');
+        }
+
+        function previewImages(event) {
+            var files = event.target.files;
+            var imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            var imagePreviewList = document.getElementById('imagePreviewList');
+
+            imagePreviewList.innerHTML = '';
+
+            if (files.length > 0) {
+                imagePreviewContainer.style.display = 'block';
+
+                for (var i = 0; i < files.length; i++) {
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        var img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.maxWidth = '150px';
+                        img.style.height = 'auto';
+                        img.style.marginRight = '10px';
+                        img.style.marginBottom = '10px';
+                        img.style.border = '2px solid #28a745';
+                        img.style.borderRadius = '8px';
+                        imagePreviewList.appendChild(img);
+                    }
+                    reader.readAsDataURL(files[i]);
+                }
+            } else {
+                imagePreviewContainer.style.display = 'none';
+            }
+        }
+
+        // ฟังก์ชันยกเลิกรูปภาพใหม่
+        function clearImagePreview() {
+            var fileInput = document.getElementById('activityImage');
+            var imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            var imagePreviewList = document.getElementById('imagePreviewList');
+
+            fileInput.value = '';
+            imagePreviewList.innerHTML = '';
+            imagePreviewContainer.style.display = 'none';
+        }
+    </script>
+
+    <script>
+        // แสดงวันที่ พ.ศ. เมื่อโหลดหน้า
+        window.addEventListener('DOMContentLoaded', function() {
+            const startDateInput = document.getElementById('startDate');
+            const regEndDateInput = document.getElementById('regEndDate');
+
+            if (startDateInput.value) {
+                showDateBE(startDateInput, 'startDateBE');
+            }
+            if (regEndDateInput.value) {
+                showDateBE(regEndDateInput, 'regEndDateBE');
+            }
+        });
+
+        // แสดงวันที่ พ.ศ.
+        function showDateBE(input, displayId) {
+            const display = document.getElementById(displayId);
+            const dateValue = input.value;
+            if (!dateValue) {
+                display.textContent = '';
+                return;
+            }
+            const parts = dateValue.split('-');
+            const yearBE = parseInt(parts[0]) + 543;
+            const formatted = `${parts[2]}/${parts[1]}/${yearBE}`;
+            display.textContent = `วันที่เลือก (พ.ศ.): ${formatted}`;
+        }
+    </script>
+    <script>
+        const regexThaiEngNum = /^[A-Za-zก-๙0-9\s]+$/;
+
+        // ฟังก์ชัน validate แต่ละช่อง
+        function validateActivityName() {
+            const value = document.getElementById('activityName').value.trim();
+            const errorEl = document.getElementById('activityNameError');
+
+            if (!value) {
+                errorEl.textContent = 'กรุณากรอกชื่อกิจกรรม';
+                return false;
+            } else if (!regexThaiEngNum.test(value)) {
+                errorEl.textContent = 'ต้องเป็นตัวอักษรภาษาไทย, อังกฤษ หรือ ตัวเลขเท่านั้น';
+                return false;
+            } else if (value.length < 8 || value.length > 255) {
+                errorEl.textContent = 'ความยาวต้อง 8–255 ตัวอักษร';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateActivityDetail() {
+            const value = document.getElementById('activityDetail').value.trim();
+            const errorEl = document.getElementById('activityDetailError');
+
+            if (!value) {
+                errorEl.textContent = 'กรุณากรอกรายละเอียดกิจกรรม';
+                return false;
+            } else if (value.length < 10 || value.length > 255) {
+                errorEl.textContent = 'ความยาวต้อง 10–255 ตัวอักษร';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateDonationType() {
+            const value = document.getElementById('donationType').value.trim();
+            const errorEl = document.getElementById('donationTypeError');
+
+            if (!value) {
+                errorEl.textContent = 'กรุณากรอกประเภทการบริจาค';
+                return false;
+            } else if (!regexThaiEngNum.test(value)) {
+                errorEl.textContent = 'ต้องเป็นตัวอักษรภาษาไทย, อังกฤษ หรือ ตัวเลขเท่านั้น';
+                return false;
+            } else if (value.length < 5 || value.length > 255) {
+                errorEl.textContent = 'ความยาวต้อง 5–255 ตัวอักษร';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateDonationDetail() {
+            const value = document.getElementById('donationDetail').value.trim();
+            const errorEl = document.getElementById('donationDetailError');
+
+            if (!value) {
+                errorEl.textContent = 'กรุณากรอกรายละเอียดการบริจาค';
+                return false;
+            } else if (value.length < 10 || value.length > 255) {
+                errorEl.textContent = 'ความยาวต้อง 10–255 ตัวอักษร';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateLocation() {
+            const value = document.getElementById('location').value.trim();
+            const errorEl = document.getElementById('locationError');
+            const regexLocation = /^[A-Za-zก-๙0-9. ]+$/;
+
+            if (!value) {
+                errorEl.textContent = 'กรุณากรอกสถานที่จัดกิจกรรม';
+                return false;
+            } else if (!regexLocation.test(value)) {
+                errorEl.textContent = 'ต้องเป็นตัวอักษรภาษาไทย, อังกฤษ, ตัวเลข, จุด หรือเว้นวรรคเท่านั้น';
+                return false;
+            } else if (value.length < 10 || value.length > 255) {
+                errorEl.textContent = 'ความยาวต้อง 10–255 ตัวอักษร';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateStartDate() {
+            const value = document.getElementById('startDate').value;
+            const errorEl = document.getElementById('startDateError');
+
+            if (!value) {
+                errorEl.textContent = 'กรุณาเลือกวันที่เริ่มกิจกรรม';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateRegEndDate() {
+            const value = document.getElementById('regEndDate').value;
+            const errorEl = document.getElementById('regEndDateError');
+
+            if (!value) {
+                errorEl.textContent = 'กรุณาเลือกวันหมดเขตการสมัคร';
+                return false;
+            } else {
+                errorEl.textContent = '';
+                return true;
+            }
+        }
+
+        function validateDateRange() {
+            const start = document.getElementById('startDate').value;
+            const end = document.getElementById('regEndDate').value;
+            const errorEl = document.getElementById('regEndDateError');
+
+            if (!start || !end) {
+                errorEl.textContent = '';
+                return true;
+            }
+
+            const startDate = new Date(start);
+            const endDate = new Date(end);
+
+            if (endDate >= startDate) {
+                errorEl.textContent = "วันที่หมดเขตการสมัครต้องอยู่ก่อนวันที่เริ่มกิจกรรม";
+                return false;
+            }
+
+            errorEl.textContent = '';
+            return true;
+        }
+
+        // Event listener ตรวจสอบ realtime
+        document.getElementById('activityName').addEventListener('input', validateActivityName);
+        document.getElementById('activityDetail').addEventListener('input', validateActivityDetail);
+        document.getElementById('donationType').addEventListener('input', validateDonationType);
+        document.getElementById('donationDetail').addEventListener('input', validateDonationDetail);
+        document.getElementById('location').addEventListener('input', validateLocation);
+        document.getElementById('startDate').addEventListener('change', function() {
+            validateStartDate();
+            validateDateRange();
+        });
+        document.getElementById('regEndDate').addEventListener('change', function() {
+            validateRegEndDate();
+            validateDateRange();
+        });
+
+        // Submit form
+        document.getElementById('editActivityForm').addEventListener('submit', function (e) {
+            let isValid = true;
+
+            if (!validateActivityName()) isValid = false;
+            if (!validateActivityDetail()) isValid = false;
+            if (!validateDonationType()) isValid = false;
+            if (!validateDonationDetail()) isValid = false;
+            if (!validateLocation()) isValid = false;
+            if (!validateStartDate()) isValid = false;
+            if (!validateRegEndDate()) isValid = false;
+            if (!validateDateRange()) isValid = false;
+
+            // ตรวจสอบรูปภาพ (ไม่บังคับในหน้าแก้ไข เพราะอาจมีรูปเดิมอยู่แล้ว)
+            const activityImage = document.getElementById('activityImage').files;
+            if (activityImage && activityImage.length > 0) {
+                let validExt = true;
+                for (let i = 0; i < activityImage.length; i++) {
+                    const ext = activityImage[i].name.split('.').pop().toLowerCase();
+                    if (!['jpg', 'jpeg', 'png'].includes(ext)) {
+                        validExt = false;
+                        break;
+                    }
+                }
+                if (!validExt) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'ไฟล์ไม่ถูกต้อง',
+                        text: 'ไฟล์ต้องเป็น JPG, JPEG หรือ PNG เท่านั้น'
+                    });
+                    isValid = false;
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'กรุณาตรวจสอบข้อมูล',
+                    text: 'มีข้อมูลบางส่วนที่ไม่ถูกต้อง กรุณาแก้ไขก่อนบันทึก'
+                });
+            }
+        });
+    </script>
+
+    @if (!string.IsNullOrEmpty(ViewBag.SuccessMessage))
+    {
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: 'สำเร็จ!',
+                html: '@Html.Raw(ViewBag.SuccessMessage)',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(ViewBag.ErrorMessage))
+    {
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'เกิดข้อผิดพลาด!',
+                html: '@Html.Raw(ViewBag.ErrorMessage)'
+            });
+        </script>
+    }
+
+</body>
+</html>

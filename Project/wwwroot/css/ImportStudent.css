@@ -1,0 +1,279 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap');
+
+body {
+    font-family: 'Prompt', sans-serif;
+    background: #f5f5f7;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------------- HEADER ---------------- */
+.header {
+    background-color: #c00;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+}
+
+    .header .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .header .logo-container img {
+            height: 60px;
+            width: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+    .header .logo-text {
+        font-weight: bold;
+        font-size: 1rem;
+    }
+
+/* ---------------- NAV MENU ---------------- */
+.nav-menu {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+    .nav-menu a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .nav-menu a:hover {
+            color: #ffdd57;
+        }
+
+/* ---------------- DROPDOWN MENU ---------------- */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-toggle, .dropbtn {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 5px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .dropdown-toggle::after {
+        content: "\25BC";
+        margin-left: 5px;
+        font-size: 0.7em;
+    }
+
+.caret {
+    margin-left: 5px;
+    font-size: 0.7em;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: #c00;
+    min-width: 200px;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    padding: 0;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    color: #fff !important;
+    white-space: nowrap;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+    .dropdown-content a:hover {
+        background-color: #a00;
+        color: #fff;
+    }
+
+/* Bootstrap Dropdown Menu Fix */
+.dropdown-menu {
+    list-style-type: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background-color: #c00 !important;
+    border-radius: 6px !important;
+}
+
+    .dropdown-menu li {
+        list-style-type: none !important;
+    }
+
+        .dropdown-menu li::before,
+        .dropdown-menu li::after,
+        .dropdown-menu a::before,
+        .dropdown-menu a::after {
+            content: none !important;
+        }
+
+    .dropdown-menu .dropdown-item {
+        color: #fff !important;
+        background-color: transparent !important;
+        font-weight: 500;
+        margin: 0 !important;
+        padding: 10px 15px !important;
+        text-decoration: none !important;
+        border: none !important;
+        width: 100%;
+        text-align: left;
+    }
+
+        .dropdown-menu .dropdown-item:hover {
+            color: #fff !important;
+            background-color: #a00 !important;
+        }
+
+    .dropdown-menu form {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+        .dropdown-menu form button {
+            background: none !important;
+            border: none !important;
+        }
+
+/* User Menu Button */
+.btn-light {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+}
+
+    .btn-light:hover {
+        background-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+/* ===== MAIN ===== */
+.main-content-wrapper {
+    flex: 1;
+    padding: 40px 20px;
+}
+
+.upload-container {
+    background: #fff;
+    max-width: 750px;
+    margin: auto;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.page-title {
+    text-align: center;
+    color: #c00;
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.page-subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+/* ===== DROP ZONE ===== */
+.drop-zone {
+    border: 2px dashed #c00;
+    border-radius: 10px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    background: #fff5f5;
+    margin-bottom: 20px;
+}
+
+    .drop-zone:hover {
+        background: #ffecec;
+    }
+
+    .drop-zone i {
+        font-size: 48px;
+        color: #c00;
+        margin-bottom: 10px;
+    }
+
+#fileUpload {
+    display: none;
+}
+
+.file-info {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+/* ===== BUTTONS ===== */
+.button-group {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.btn-custom {
+    padding: 10px 25px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-upload {
+    background: #c00;
+    color: #fff;
+}
+
+    .btn-upload:disabled {
+        background: #ccc;
+    }
+
+.btn-cancel {
+    background: #6c757d;
+    color: #fff;
+}
+
+.btn-download {
+    background: #28a745;
+    color: #fff;
+    text-decoration: none;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+    background: #c00;
+    color: #fff;
+    text-align: center;
+    padding: 15px;
+    font-size: 0.9rem;
+}

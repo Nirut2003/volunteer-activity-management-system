@@ -1,0 +1,327 @@
+﻿@{
+    ViewData["Title"] = "ข่าวสารทั้งหมด - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/png" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/ViewNewsUR.css" asp-append-version="true" />
+</head>
+
+<body>
+    <!-- Header (เหมือนเดิม) -->
+    <header class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" alt="Logo" />
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br />FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <nav class="nav">
+            <a asp-controller="Home" asp-action="Index">หน้าหลัก</a>
+            <a asp-controller="News" asp-action="ViewNewsUR">ข่าวและกิจกรรม</a>
+            <div class="dropdown">
+                <a class="dropdown-toggle">บริจาค</a>
+                <div class="dropdown-content">
+                    <a asp-controller="Donation" asp-action="DonationMoney">บริจาคเงิน</a>
+                    <a asp-controller="Donation" asp-action="DonationItems">บริจาคสิ่งของ</a>
+                </div>
+            </div>
+            <a asp-controller="Certificate" asp-action="Index">ดูใบรับรองการบริจาค</a>
+            <a asp-controller="Home" asp-action="ViewPastActivity">ดูรูปภาพกิจกรรม</a>
+            <div class="dropdown">
+                <a class="dropdown-toggle">เข้าสู่ระบบ</a>
+                <div class="dropdown-content">
+                    <a asp-controller="ActivityManagerLogin" asp-action="Login">ผู้จัดการกิจกรรม</a>
+                    <a asp-controller="Student" asp-action="Login">นักศึกษา</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Breadcrumb (เหมือนเดิม) -->
+    <div class="breadcrumb-section">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Home" asp-action="Index">
+                            <i class="fas fa-home"></i> หน้าหลัก
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        ข่าวสารทั้งหมด
+                    </li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-newspaper"></i>
+                </div>
+                <div>
+                    <h1>ข่าวสารและกิจกรรมทั้งหมด</h1>
+                    <p>ติดตามข่าวสารและกิจกรรมของสาขาเทคโนโลยีสารสนเทศ</p>
+                </div>
+            </div>
+            <div class="stats-info">
+                <div class="stat-item">
+                    <i class="fas fa-list"></i>
+                    <span id="newsCount">0 ข่าว</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section (เหมือนเดิม) -->
+    <div class="filter-section">
+        <div class="container">
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">
+                        <i class="fas fa-th"></i> ทั้งหมด
+                    </button>
+                    <button class="filter-btn" data-filter="โครงการ">
+                        <i class="fas fa-project-diagram"></i> โครงการ
+                    </button>
+                    <button class="filter-btn" data-filter="กิจกรรม">
+                        <i class="fas fa-calendar-check"></i> กิจกรรม
+                    </button>
+                    <button class="filter-btn" data-filter="ประชาสัมพันธ์">
+                        <i class="fas fa-bullhorn"></i> ประชาสัมพันธ์
+                    </button>
+                </div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ค้นหาข่าว..." />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" style="text-align: center; padding: 40px;">
+                <i class="fas fa-spinner fa-spin fa-3x"></i>
+                <p>กำลังโหลดข่าว...</p>
+            </div>
+
+            <!-- News Grid -->
+            <div class="news-grid" id="newsGrid" style="display: none;">
+                <!-- จะถูกสร้างด้วย JavaScript -->
+            </div>
+
+            <!-- No Results Message -->
+            <div class="no-results" id="noResults" style="display: none;">
+                <i class="fas fa-search"></i>
+                <h3>ไม่พบข่าวที่ค้นหา</h3>
+                <p>กรุณาลองค้นหาด้วยคำอื่น หรือเลือกดูข่าวทั้งหมด</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Back to Top Button (เหมือนเดิม) -->
+    <button class="back-to-top" id="backToTop">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- Footer (เหมือนเดิม) -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ติดต่อเรา</h3>
+                <p><i class="fas fa-map-marker-alt"></i> คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้</p>
+                <p><i class="fas fa-phone"></i> 053-873-000</p>
+                <p><i class="fas fa-envelope"></i> it@mju.ac.th</p>
+            </div>
+            <div class="footer-section">
+                <h3>ลิงก์ด่วน</h3>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">หน้าหลัก</a></li>
+                    <li><a asp-controller="News" asp-action="ViewNewsUR">ข่าวสาร</a></li>
+                    <li><a asp-controller="Certificate" asp-action="Index">ใบรับรอง</a></li>
+                    <li><a href="viewpastActivity">ดูรูปภาพกิจกรรม</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>ติดตามเรา</h3>
+                <div class="social-links">
+                    <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" title="Line"><i class="fab fa-line"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 Information Technology, Faculty of Science, Maejo University. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        let allNews = [];
+        let currentFilter = 'all';
+
+        // ✅ ดึงข้อมูลจาก API
+        async function loadNews() {
+            try {
+                const response = await fetch('/api/home/news');
+                if (!response.ok) throw new Error('Failed to fetch news');
+
+                allNews = await response.json();
+
+                // Update count
+                document.getElementById('newsCount').textContent = `${allNews.length} ข่าว`;
+
+                // Render news
+                renderNews(allNews);
+
+                // Hide loading, show grid
+                document.getElementById('loadingIndicator').style.display = 'none';
+                document.getElementById('newsGrid').style.display = 'grid';
+
+            } catch (error) {
+                console.error('Error loading news:', error);
+                document.getElementById('loadingIndicator').innerHTML =
+                    '<p style="color: red;">เกิดข้อผิดพลาดในการโหลดข่าว</p>';
+            }
+        }
+
+        // ✅ แสดงข่าว
+        function renderNews(newsList) {
+            const newsGrid = document.getElementById('newsGrid');
+            newsGrid.innerHTML = '';
+
+            if (newsList.length === 0) {
+                document.getElementById('noResults').style.display = 'flex';
+                return;
+            }
+
+            document.getElementById('noResults').style.display = 'none';
+
+            newsList.forEach(news => {
+                const imageUrl = news.newsImages && news.newsImages.length > 0
+                    ? news.newsImages[0].imageUrl
+                    : 'https://via.placeholder.com/400x250?text=No+Image';
+
+                const newsDate = new Date(news.newsDate).toLocaleDateString('th-TH', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+                const excerpt = news.newsContent.length > 120
+                    ? news.newsContent.substring(0, 120) + '...'
+                    : news.newsContent;
+
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.dataset.category = news.newsType;
+                card.innerHTML = `
+                    <div class="news-image">
+                        <img src="${imageUrl}" alt="${news.newsTitle}" />
+                        <div class="news-overlay">
+                            <span class="news-badge">${news.newsType}</span>
+                        </div>
+                    </div>
+                    <div class="news-content">
+                        <div class="news-meta">
+                            <span class="news-date">
+                                <i class="far fa-calendar"></i> ${newsDate}
+                            </span>
+                            ${news.activityName ? `
+                                <span class="news-activity">
+                                    <i class="fas fa-folder"></i> ${news.activityName}
+                                </span>
+                            ` : ''}
+                        </div>
+                        <h3 class="news-title">${news.newsTitle}</h3>
+                        <p class="news-excerpt">${excerpt}</p>
+                        <a href="/News/Detail/${news.newsId}" class="btn-read-more">
+                            อ่านเพิ่มเติม <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                `;
+                newsGrid.appendChild(card);
+            });
+
+            // Animate cards
+            animateCards();
+        }
+
+        // Filter Functionality
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('searchInput');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                filterNews();
+            });
+        });
+
+        searchInput.addEventListener('input', filterNews);
+
+        function filterNews() {
+            const searchTerm = searchInput.value.toLowerCase();
+
+            const filtered = allNews.filter(news => {
+                const matchesFilter = currentFilter === 'all' || news.newsType === currentFilter;
+                const matchesSearch = news.newsTitle.toLowerCase().includes(searchTerm) ||
+                                    news.newsContent.toLowerCase().includes(searchTerm);
+                return matchesFilter && matchesSearch;
+            });
+
+            renderNews(filtered);
+        }
+
+        // Back to Top Button
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTop.classList.toggle('visible', window.pageYOffset > 300);
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Animate cards
+        function animateCards() {
+            const cards = document.querySelectorAll('.news-card');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+        }
+
+        // ✅ เริ่มโหลดข้อมูลเมื่อหน้าพร้อม
+        document.addEventListener('DOMContentLoaded', loadNews);
+    </script>
+</body>
+</html>

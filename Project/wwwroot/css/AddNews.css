@@ -1,0 +1,367 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Prompt', sans-serif;
+    background: #f5f5f7;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------------- HEADER ---------------- */
+.header {
+    background-color: #c00;
+    color: #fff;
+    padding: 18px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+}
+
+.container-fluid-custom {
+    max-width: 1350px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 25px;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+    .logo-container img {
+        height: 70px;
+        width: 70px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+    }
+
+.logo-text {
+    line-height: 1.0;
+}
+
+/* ---------------- NAV MENU ---------------- */
+.nav-menu {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+    .nav-menu a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .nav-menu a:hover {
+            color: #ffdd57;
+        }
+
+/* ---------------- DROPDOWN ---------------- */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-toggle, .dropbtn {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: #c00;
+    min-width: 160px;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    padding: 0;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    color: #fff !important;
+    white-space: nowrap;
+    font-weight: 400;
+}
+
+    .dropdown-content a:hover {
+        background-color: #a00;
+    }
+
+/* Bootstrap Dropdown Fix */
+.dropdown-menu {
+    background-color: #fff !important;
+}
+
+    .dropdown-menu .dropdown-item {
+        color: #333 !important;
+    }
+
+    .dropdown-menu .text-danger {
+        color: #dc3545 !important;
+    }
+
+/* ---------------- MAIN CONTENT FORM ---------------- */
+.main-content-form {
+    flex: 1;
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    width: 100%;
+}
+
+.form-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    background: linear-gradient(135deg, #c00 0%, #a00 100%);
+    color: #fff;
+    padding: 20px;
+    border-radius: 12px 12px 0 0;
+    font-size: 1.8rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+    .form-header svg {
+        width: 40px;
+        height: 40px;
+        fill: #fff;
+    }
+
+/* ---------------- FORM GRID ---------------- */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+    background: #fff;
+    padding: 40px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 1rem;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group textarea {
+        padding: 12px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: 'Prompt', sans-serif;
+        transition: all 0.3s ease;
+    }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #c00;
+            box-shadow: 0 0 0 3px rgba(204, 0, 0, 0.1);
+        }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.875rem;
+    margin-top: 5px;
+}
+.form-group input[type="date"] {
+    padding: 8px;
+    height: 40px;
+}
+
+/* ---------------- UPLOAD BUTTON ---------------- */
+.upload-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: none;
+}
+
+    .upload-button:hover {
+        background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
+    }
+
+#imagePreviewContainer {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+    #imagePreviewContainer p {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+#imagePreviewList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+    #imagePreviewList img {
+        border-radius: 8px;
+        border: 2px solid #dee2e6;
+        object-fit: cover;
+        width: 120px; /* กำหนดความกว้าง */
+        height: 120px; /* กำหนดความสูง */
+    }
+
+.cancel-upload-button {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #dc3545;
+    color: #fff;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+    .cancel-upload-button:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+
+#noFileMessage {
+    padding: 10px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 6px;
+    color: #721c24;
+}
+
+/* ---------------- SUBMIT BUTTONS ---------------- */
+.submit-button-container {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.submit-button {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: #fff;
+    border: 5px solid red !important; /* ← เพิ่ม */
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    position: relative;
+    z-index: 99999 !important; /* ← เพิ่ม */
+}
+
+    .submit-button:hover {
+        background: linear-gradient(135deg, #0056b3 0%, #007bff 100%);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+        color: #fff;
+    }
+
+    .submit-button:active {
+        transform: translateY(-1px);
+    }
+
+/* ---------------- FOOTER ---------------- */
+.footer {
+    background-color: #c00;
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    margin-top: auto;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
+@media screen and (max-width: 992px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+        padding: 30px 20px;
+    }
+
+    .nav-menu {
+        gap: 15px;
+        font-size: 0.9rem;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .container-fluid-custom {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .nav-menu {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .form-header {
+        font-size: 1.4rem;
+    }
+
+    .submit-button-container {
+        flex-direction: column;
+    }
+
+    .submit-button {
+        width: 100%;
+    }
+}

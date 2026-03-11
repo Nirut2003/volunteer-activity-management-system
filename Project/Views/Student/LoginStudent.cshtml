@@ -1,0 +1,118 @@
+﻿@{
+    ViewData["Title"] = "เข้าสู่ระบบนักศึกษา";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - IT MJU</title>
+    <link rel="icon" type="image/png" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj">
+    <link rel="stylesheet" href="~/css/LoginStudent.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" alt="Logo">
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <a href="/" class="nav-home">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" /></svg> หน้าหลัก
+        </a>
+    </div>
+
+    <div class="main-content">
+        <h1 class="login-title">สำหรับนักศึกษา</h1>
+        <div class="login-card">
+            <h2>เข้าสู่ระบบ</h2>
+
+            <form id="studentLoginForm" onsubmit="handleStudentLogin(event)">
+
+                <div class="input-group">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" /></svg>
+                    <input type="text" id="Username" placeholder="Username MJU + รหัสนักศึกษา" required>
+                </div>
+
+                <div class="input-group">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.3-8H8.7V6c0-1.81 1.47-3.26 3.3-3.26s3.3 1.45 3.3 3.26v2z" /></svg>
+                    <input type="password" id="Password" placeholder="Password MJU + รหัสนักศึกษา" required>
+                </div>
+
+                <button type="submit" class="login-button">เข้าสู่ระบบ</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2025 Information Technology, Faculty of Science, Maejo University
+    </div>
+
+    <script>
+        async function handleStudentLogin(event) {
+            event.preventDefault(); // ป้องกันหน้าเว็บรีเฟรช
+
+            const usernameInput = document.getElementById('Username').value;
+            const passwordInput = document.getElementById('Password').value;
+            const loginBtn = document.querySelector('.login-button');
+
+            // เปลี่ยนปุ่มเป็นสถานะกำลังโหลด
+            loginBtn.textContent = 'กำลังตรวจสอบ...';
+            loginBtn.disabled = true;
+
+            try {
+                // เรียก API Login
+                const response = await fetch('/api/Student/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        Username: usernameInput,
+                        Password: passwordInput
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Login สำเร็จ
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ยินดีต้อนรับ',
+                        text: `สวัสดีคุณ ${result.fullName}`,
+                        showConfirmButton: false,
+                        timer: 1500
+                    }).then(() => {
+                        // Redirect ไปหน้า Participate (MVC Controller จะเช็ค Session ที่ API สร้างให้)
+                        window.location.href = '/Student/Participate';
+                    });
+                } else {
+                    // Login ไม่สำเร็จ
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เข้าสู่ระบบไม่สำเร็จ',
+                        text: result.message || 'ข้อมูลไม่ถูกต้อง'
+                    });
+                    loginBtn.textContent = 'เข้าสู่ระบบ';
+                    loginBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+                loginBtn.textContent = 'เข้าสู่ระบบ';
+                loginBtn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>

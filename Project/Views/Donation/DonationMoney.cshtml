@@ -1,0 +1,332 @@
+﻿@model Project.Models.DonationViewModel
+@{
+    ViewData["Title"] = "บริจาคเงิน - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" type="image/png"
+          href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj">
+    <link rel="stylesheet" href="~/Css/Donation.css" />
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" alt="Logo" />
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br />FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <nav class="nav">
+            <a asp-controller="Home" asp-action="Index">หน้าหลัก</a>
+            <a asp-controller="News" asp-action="ViewNewsUR">ข่าวและกิจกรรม</a>
+            <div class="dropdown">
+                <a class="dropdown-toggle">บริจาค</a>
+                <div class="dropdown-content">
+                    <a asp-controller="Donation" asp-action="DonationMoney">บริจาคเงิน</a>
+                    <a asp-controller="Donation" asp-action="DonationItems">บริจาคสิ่งของ</a>
+                </div>
+            </div>
+            <a asp-controller="Certificate" asp-action="Index">ดูใบรับรองการบริจาค</a>
+            <a href="#">ดูรูปภาพกิจกรรม</a>
+            <div class="dropdown">
+                <a class="dropdown-toggle">เข้าสู่ระบบ</a>
+                <div class="dropdown-content">
+                    <a asp-controller="ActivityManagerLogin" asp-action="Login">ผู้จัดการกิจกรรม</a>
+                    <a asp-controller="Student" asp-action="Login">นักศึกษา</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <h1 class="page-title">บริจาคเงิน</h1>
+
+        <!-- Alert Message (จาก API) -->
+        <div id="alertMessage" style="display: none;"></div>
+
+        <!-- Bank Info Card -->
+        <section class="bank-info-card">
+            <h2>เลขบัญชีสำหรับบริจาค</h2>
+            <div class="bank-detail">
+                <p><strong>ธนาคารกรุงเทพ สาขาแม่โจ้</strong></p>
+                <p>เลขบัญชี: <strong>587-083-4354</strong></p>
+                <p>ชื่อบัญชี: นาย พีรยุทธ ชูพลสัตย์, นาย ณัฐพงค์ ฉัตรเฉลิม, และ นาย วุฒิชัย ดวงยี่หวา</p>
+                <p><em>คณะกรรมการชมรมเทคโนโลยีสารสนเทศ ประจำปี 2568</em></p>
+
+                <p><strong>บริจาคตรงไปที่บัญชีโรงเรียน</strong></p>
+                <p>ธนาคารออมสิน สาขาแม่แจ่ม</p>
+                <p>เลขบัญชี: <strong>020-307-716-397</strong></p>
+                <p>เงินบริจาคเพื่อการศึกษาโรงเรียนบ้านแม่มุ</p>
+            </div>
+        </section>
+
+        <!-- Donation Form Card -->
+        <section class="donation-form-card">
+            <form id="donationForm" enctype="multipart/form-data">
+                <!-- เลือกกิจกรรม -->
+                <div class="form-group">
+                    <label>เลือกกิจกรรม</label>
+                    <select id="activityId" name="activityId" class="form-control">
+                        <option value="">-- กำลังโหลด... --</option>
+                    </select>
+                    <span class="text-danger" id="error-activity"></span>
+                </div>
+
+                <!-- ชื่อผู้บริจาค -->
+                <div class="form-group">
+                    <label>ชื่อ</label>
+                    <input type="text" id="donatorName" name="donator.Name" class="form-control" placeholder="ใส่ชื่อ" required />
+                    <span class="text-danger" id="error-name"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>นามสกุล</label>
+                    <input type="text" id="donatorSurname" name="donator.Surname" placeholder="ใส่นามสกุล" class="form-control" required />
+                    <span class="text-danger" id="error-surname"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>เลขประจำตัวผู้เสียภาษี</label>
+                    <input type="text" id="donatorTaxId" name="donator.TaxId" placeholder="ใส่เลขประจำตัวผู้เสียภาษีหรือบัตรประชาชน" class="form-control" maxlength="13" required />
+                    <span class="text-danger" id="error-taxId"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์</label>
+                    <input type="tel" id="donatorPhone" name="donator.Phone" placeholder="ใส่เบอร์โทรศัพท์" class="form-control" maxlength="10" required />
+                    <span class="text-danger" id="error-phone"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>อีเมล</label>
+                    <input type="email" id="donatorEmail" name="donator.Email" placeholder="ใส่อีเมล" class="form-control" required />
+                    <span class="text-danger" id="error-email"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>ที่อยู่</label>
+                    <textarea id="donatorAddress" name="donator.Address" placeholder="ใส่ที่อยู่" class="form-control" required></textarea>
+                    <span class="text-danger" id="error-address"></span>
+                </div>
+
+                <!-- จำนวนเงินบริจาค -->
+                <div class="form-group">
+                    <label>จำนวนเงินที่ต้องการบริจาค (บาท)</label>
+                    <input type="number" id="donationAmount" name="donation.DonationAmount" step="0.01" placeholder="ใส่จำนวนเงิน" class="form-control" required />
+                    <span class="text-danger" id="error-amount"></span>
+                </div>
+
+                <!-- ใบอนุโมทนาบัตร -->
+                <div class="radio-group">
+                    <label>ต้องการใบอนุโมทนาบัตร?</label>
+                    <input type="radio" name="donation.DonationCertificate" value="ต้องการ" id="cert_yes" />
+                    <label for="cert_yes">ต้องการ</label>
+                    <input type="radio" name="donation.DonationCertificate" value="ไม่ต้องการ" id="cert_no" checked />
+                    <label for="cert_no">ไม่ต้องการ</label>
+                </div>
+
+                <!-- อัปโหลดรูปสลิป -->
+                <div class="form-group upload-section">
+                    <label for="ProofOfTransfer">อัปโหลดรูปสลิป</label>
+                    <input type="file" name="ProofOfTransfer" multiple accept="image/*" class="d-none" id="proof_of_transfer" onchange="previewImages(event)" />
+                    <button type="button" class="upload-button" onclick="document.getElementById('proof_of_transfer').click()">เพิ่มรูปภาพ</button>
+                    <div id="imagePreviewContainer" class="d-none">
+                        <p>คุณได้เลือกไฟล์แล้ว:</p>
+                        <div id="imagePreviewList"></div>
+                        <a href="javascript:void(0);" onclick="clearImagePreview()">ยกเลิกการเลือก</a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">บริจาค</button>
+            </form>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        © 2025 Information Technology, Faculty of Science, Maejo University
+    </footer>
+
+    <script>
+        // โหลดรายการกิจกรรมตอนเปิดหน้า
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadActivities();
+        });
+
+        // ฟังก์ชันดึงรายการกิจกรรมจาก API
+        async function loadActivities() {
+            try {
+                const response = await fetch('/api/donations/activities');
+                const activities = await response.json();
+
+                const select = document.getElementById('activityId');
+                select.innerHTML = '<option value="">-- เลือกกิจกรรม --</option>';
+
+                activities.forEach(activity => {
+                    const option = document.createElement('option');
+                    option.value = activity.activityId;
+                    option.textContent = activity.activityName;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading activities:', error);
+                showAlert('ไม่สามารถโหลดรายการกิจกรรมได้', 'danger');
+            }
+        }
+
+        // ฟังก์ชัน Submit Form ผ่าน API
+        document.getElementById('donationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'กำลังบันทึก...';
+
+            // ล้าง error messages
+            clearErrors();
+
+            try {
+                const formData = new FormData();
+
+                // เพิ่มข้อมูล Donator
+                formData.append('donator.Name', document.getElementById('donatorName').value);
+                formData.append('donator.Surname', document.getElementById('donatorSurname').value);
+                formData.append('donator.TaxId', document.getElementById('donatorTaxId').value);
+                formData.append('donator.Phone', document.getElementById('donatorPhone').value);
+                formData.append('donator.Email', document.getElementById('donatorEmail').value);
+                formData.append('donator.Address', document.getElementById('donatorAddress').value);
+
+                // เพิ่มข้อมูล Donation
+                formData.append('donation.DonationAmount', document.getElementById('donationAmount').value);
+                formData.append('donation.DonationCertificate', document.querySelector('input[name="donation.DonationCertificate"]:checked').value);
+
+                // เพิ่ม ActivityId (ถ้ามี)
+                const activityId = document.getElementById('activityId').value;
+                if (activityId) {
+                    formData.append('activityId', activityId);
+                }
+                
+                // เพิ่มไฟล์รูปภาพ
+                const fileInput = document.getElementById('proof_of_transfer');
+                if (fileInput.files.length > 0) {
+                    for (let i = 0; i < fileInput.files.length; i++) {
+                        formData.append('proofOfTransfer', fileInput.files[i]);
+                    }
+                }
+
+                // ส่งข้อมูลไป API
+                const response = await fetch('/api/donations', {
+                    method: 'POST',
+                    body: formData
+                });
+               
+                const result = await response.json();
+
+                if (result.success) {
+                    showAlert(result.message, 'success');
+
+                    // รอ 1.5 วินาที แล้ว redirect
+                    setTimeout(() => {
+                        window.location.href = '@Url.Action("DonationSuccess", "Donation")';
+                    }, 1500);
+                } else {
+                    showAlert(result.message || 'เกิดข้อผิดพลาด', 'danger');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'บริจาค';
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('เกิดข้อผิดพลาดในการส่งข้อมูล', 'danger');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'บริจาค';
+            }
+        });
+
+        // ฟังก์ชันแสดง Alert
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            alertDiv.style.display = 'block';
+
+            // เลื่อนขึ้นไปด้านบน
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // ซ่อน alert หลัง 5 วินาที
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // ล้าง Error Messages
+        function clearErrors() {
+            const errorSpans = document.querySelectorAll('.text-danger');
+            errorSpans.forEach(span => span.textContent = '');
+        }
+
+        // Preview Images
+        function previewImages(event) {
+            const fileInput = document.getElementById('proof_of_transfer');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const imagePreviewList = document.getElementById('imagePreviewList');
+
+            imagePreviewList.innerHTML = '';
+
+            if (fileInput.files.length > 0) {
+                imagePreviewContainer.classList.remove('d-none');
+
+                for (let i = 0; i < fileInput.files.length; i++) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const imgElement = document.createElement('img');
+                        imgElement.src = e.target.result;
+                        imagePreviewList.appendChild(imgElement);
+                    };
+                    reader.readAsDataURL(fileInput.files[i]);
+                }
+            } else {
+                imagePreviewContainer.classList.add('d-none');
+            }
+        }
+
+        function clearImagePreview() {
+            const fileInput = document.getElementById('proof_of_transfer');
+            const imagePreviewList = document.getElementById('imagePreviewList');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+
+            fileInput.value = '';
+            imagePreviewList.innerHTML = '';
+            imagePreviewContainer.classList.add('d-none');
+        }
+    </script>
+
+    <style>
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</body>
+</html>

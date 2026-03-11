@@ -1,0 +1,539 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Prompt', sans-serif;
+    background: #f5f5f7;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* ---------------- HEADER ---------------- */
+.header {
+    background-color: #c00;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+}
+
+    .header .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .header .logo-container img {
+            height: 60px;
+            width: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+    .header .logo-text {
+        font-weight: bold;
+        font-size: 1rem;
+    }
+
+/* ---------------- NAV MENU ---------------- */
+.nav-menu {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+    .nav-menu a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .nav-menu a:hover {
+            color: #ffdd57;
+        }
+
+/* ---------------- DROPDOWN MENU ---------------- */
+.dropdown {
+    position: relative;
+}
+
+.dropdown-toggle, .dropbtn {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 5px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+    .dropdown-toggle::after {
+        content: "\25BC";
+        margin-left: 5px;
+        font-size: 0.7em;
+    }
+
+.caret {
+    margin-left: 5px;
+    font-size: 0.7em;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: #c00;
+    min-width: 200px;
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    padding: 0;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 15px;
+    color: #fff !important;
+    white-space: nowrap;
+    font-weight: 400;
+    text-decoration: none;
+}
+
+    .dropdown-content a:hover {
+        background-color: #a00;
+        color: #fff;
+    }
+
+/* Bootstrap Dropdown Menu Fix */
+.dropdown-menu {
+    list-style-type: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background-color: #c00 !important;
+    border-radius: 6px !important;
+}
+
+    .dropdown-menu li {
+        list-style-type: none !important;
+    }
+
+        .dropdown-menu li::before,
+        .dropdown-menu li::after,
+        .dropdown-menu a::before,
+        .dropdown-menu a::after {
+            content: none !important;
+        }
+
+    .dropdown-menu .dropdown-item {
+        color: #fff !important;
+        background-color: transparent !important;
+        font-weight: 500;
+        margin: 0 !important;
+        padding: 10px 15px !important;
+        text-decoration: none !important;
+        border: none !important;
+        width: 100%;
+        text-align: left;
+    }
+
+        .dropdown-menu .dropdown-item:hover {
+            color: #fff !important;
+            background-color: #a00 !important;
+        }
+
+    .dropdown-menu form {
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+        .dropdown-menu form button {
+            background: none !important;
+            border: none !important;
+        }
+
+/* User Menu Button */
+.btn-light {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    color: white !important;
+}
+
+    .btn-light:hover {
+        background-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+/* ---------------- MAIN CONTENT ---------------- */
+.main-content-list {
+    padding: 40px 30px;
+    background: #fff;
+    border-radius: 14px;
+    max-width: 1500px;
+    width: 95%;
+    margin: 40px auto;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2rem;
+    color: #333;
+    border-bottom: 3px solid #c00;
+    display: inline-block;
+    padding-bottom: 8px;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+/* ---------------- SEARCH FILTER (เพิ่มใหม่) ---------------- */
+.search-container {
+    margin-bottom: 25px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+    .search-container input[type="text"],
+    .search-container select {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        color: #333;
+        padding: 10px 15px;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        font-family: 'Prompt', sans-serif;
+    }
+
+    .search-container input[type="text"] {
+        flex: 1;
+        min-width: 300px;
+    }
+
+    .search-container select {
+        min-width: 200px;
+    }
+
+        .search-container input[type="text"]:focus,
+        .search-container select:focus {
+            border-color: #c00;
+            box-shadow: 0 0 0 0.2rem rgba(204, 0, 0, 0.15);
+            outline: none;
+        }
+
+/* ---------------- TABLE - ปรับปรุงใหม่ ---------------- */
+.table-custom {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    overflow: hidden;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+    .table-custom thead {
+        background: linear-gradient(135deg, #c00 0%, #a00 100%);
+        color: #fff;
+    }
+
+        .table-custom thead th {
+            padding: 16px 12px;
+            font-weight: 600;
+            text-align: center;
+            border: none;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+    .table-custom tbody tr {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #e8e8e8;
+    }
+
+        .table-custom tbody tr:hover {
+            background: #f8f9fa;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .table-custom tbody tr:last-child {
+            border-bottom: none;
+        }
+
+    .table-custom td {
+        padding: 16px 12px;
+        text-align: center;
+        vertical-align: middle;
+        color: #444;
+    }
+
+        .table-custom td:first-child {
+            font-weight: 500;
+            color: #333;
+        }
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+    .action-buttons a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        color: #fff;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+        /* ปุ่มเพิ่มข่าว - สีเขียว */
+        .action-buttons a[title*="เพิ่มข่าว"] {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+            .action-buttons a[title*="เพิ่มข่าว"]:hover {
+                background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+            }
+
+        /* ปุ่มแก้ไข - สีน้ำเงิน */
+        .action-buttons a[title*="แก้ไข"] {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        }
+
+            .action-buttons a[title*="แก้ไข"]:hover {
+                background: linear-gradient(135deg, #0056b3 0%, #007bff 100%);
+            }
+
+        /* ปุ่มลบ - สีแดง */
+        .action-buttons a[title*="ลบ"] {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+            .action-buttons a[title*="ลบ"]:hover {
+                background: linear-gradient(135deg, #c82333 0%, #dc3545 100%);
+            }
+
+        .action-buttons a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+        }
+
+/* ---------------- NO RESULTS MESSAGE (เพิ่มใหม่) ---------------- */
+#noResultsMessage {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+    font-size: 1.1rem;
+}
+
+    #noResultsMessage i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+
+/* ---------------- COUNT BADGE (เพิ่มใหม่) ---------------- */
+.section-title span {
+    display: inline-block;
+    background: #c00;
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    margin-left: 1rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(204, 0, 0, 0.3);
+}
+
+/* ---------------- LOADING OVERLAY (เพิ่มใหม่) ---------------- */
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.3s ease;
+}
+
+    #loading-overlay .spinner-border {
+        color: #c00;
+    }
+
+    #loading-overlay p {
+        color: #6c757d;
+        margin-top: 1rem;
+        font-size: 1.1rem;
+    }
+
+/* ---------------- ANIMATIONS (เพิ่มใหม่) ---------------- */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.table-custom tbody tr {
+    animation: fadeIn 0.5s ease backwards;
+}
+
+    .table-custom tbody tr:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+
+    .table-custom tbody tr:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .table-custom tbody tr:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+
+    .table-custom tbody tr:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+
+    .table-custom tbody tr:nth-child(5) {
+        animation-delay: 0.5s;
+    }
+
+    .table-custom tbody tr:nth-child(6) {
+        animation-delay: 0.6s;
+    }
+
+    .table-custom tbody tr:nth-child(7) {
+        animation-delay: 0.7s;
+    }
+
+    .table-custom tbody tr:nth-child(8) {
+        animation-delay: 0.8s;
+    }
+
+    .table-custom tbody tr:nth-child(9) {
+        animation-delay: 0.9s;
+    }
+
+    .table-custom tbody tr:nth-child(10) {
+        animation-delay: 1s;
+    }
+
+/* Responsive Table */
+@media screen and (max-width: 1200px) {
+    .table-custom {
+        font-size: 0.85rem;
+    }
+
+        .table-custom thead th,
+        .table-custom td {
+            padding: 12px 8px;
+        }
+}
+
+@media screen and (max-width: 768px) {
+    .main-content-list {
+        padding: 20px 15px;
+        width: 98%;
+        margin: 20px auto;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .table-custom {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .action-buttons a {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+    }
+
+    .search-container {
+        flex-direction: column;
+    }
+
+        .search-container input[type="text"],
+        .search-container select {
+            width: 100%;
+            min-width: unset;
+        }
+
+    .nav-menu {
+        gap: 15px;
+        font-size: 0.9rem;
+    }
+
+    .header .logo-container img {
+        height: 50px;
+        width: 50px;
+    }
+
+    .header .logo-text {
+        font-size: 0.85rem;
+    }
+}
+
+/* ---------------- FOOTER ---------------- */
+.footer {
+    background-color: #c00;
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    margin-top: auto;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+}
+
+/* ---------------- SCROLLBAR ---------------- */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c00;
+    border-radius: 5px;
+}
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #a00;
+    }

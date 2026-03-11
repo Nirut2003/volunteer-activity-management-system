@@ -1,0 +1,215 @@
+﻿@{
+    ViewData["Title"] = "เข้าสู่ระบบผู้จัดการกิจกรรม";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - IT MJU</title>
+    <link rel="icon" type="image/png" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj">
+    <link rel="stylesheet" href="~/css/LoginManager.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            margin-left: 5px;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .input-group.error input {
+            border-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj"
+                 alt="IT MJU Logo">
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <a href="/" class="nav-home">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+            </svg> หน้าหลัก
+        </a>
+    </div>
+
+    <div class="main-content">
+        <h1 class="login-title">สำหรับผู้จัดการกิจกรรม</h1>
+        <div class="login-card">
+            <h2>Login</h2>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+
+                <div class="input-group-wrapper">
+                    <div class="input-group" id="usernameGroup">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                        </svg>
+                        <input type="text" id="Username" placeholder="Username ผู้จัดการกิจกรรม" />
+                    </div>
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+
+                <div class="input-group-wrapper">
+                    <div class="input-group" id="passwordGroup">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+                        </svg>
+                        <input type="password" id="Password" placeholder="Password ผู้จัดการกิจกรรม" />
+                    </div>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+
+                <button type="submit" class="login-button">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2025 Information Technology, Faculty of Science, Maejo University
+    </div>
+
+    <script>
+        // ฟังก์ชันแสดง error
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            const inputGroup = errorElement.previousElementSibling;
+
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            inputGroup.classList.add('error');
+        }
+
+        // ฟังก์ชันซ่อน error
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            const inputGroup = errorElement.previousElementSibling;
+
+            errorElement.textContent = '';
+            errorElement.classList.remove('show');
+            inputGroup.classList.remove('error');
+        }
+
+        // ฟังก์ชันซ่อน error ทั้งหมด
+        function hideAllErrors() {
+            hideError('usernameError');
+            hideError('passwordError');
+        }
+
+        // เพิ่ม event listener เพื่อซ่อน error เมื่อพิมพ์
+        document.getElementById('Username').addEventListener('input', function() {
+            hideError('usernameError');
+        });
+
+        document.getElementById('Password').addEventListener('input', function() {
+            hideError('passwordError');
+        });
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            hideAllErrors(); // ซ่อน error ทั้งหมดก่อน
+
+            const usernameInput = document.getElementById('Username').value.trim();
+            const passwordInput = document.getElementById('Password').value.trim();
+            const loginBtn = document.querySelector('.login-button');
+
+            let hasError = false;
+
+            // ตรวจสอบ Username
+            if (!usernameInput) {
+                showError('usernameError', 'กรุณากรอก Username');
+                hasError = true;
+            } else {
+                const usernamePattern = /^[a-zA-Z0-9]+$/;
+                if (!usernamePattern.test(usernameInput)) {
+                    showError('usernameError', 'Username ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น');
+                    hasError = true;
+                }
+            }
+
+            // ตรวจสอบ Password
+            if (!passwordInput) {
+                showError('passwordError', 'กรุณากรอก Password');
+                hasError = true;
+            } else {
+                const passwordPattern = /^[a-zA-Z0-9]+$/;
+                if (!passwordPattern.test(passwordInput)) {
+                    showError('passwordError', 'Password ต้องเป็นภาษาอังกฤษและตัวเลขเท่านั้น');
+                    hasError = true;
+                } else if (passwordInput.length < 4) {
+                    showError('passwordError', 'Password ต้องมีอย่างน้อย 4 ตัวอักษร');
+                    hasError = true;
+                }
+            }
+
+            // ถ้ามี error ให้หยุด
+            if (hasError) {
+                return;
+            }
+
+            // เปลี่ยนปุ่มเป็น Loading
+            loginBtn.textContent = 'กำลังเข้าสู่ระบบ...';
+            loginBtn.disabled = true;
+
+            try {
+                // เรียก API Login
+                const response = await fetch('/api/activity-manager/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        Username: usernameInput,
+                        Password: passwordInput
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Login สำเร็จ
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'เข้าสู่ระบบสำเร็จ',
+                        text: 'กำลังพาไปยังหน้าจัดการ...',
+                        showConfirmButton: false,
+                        timer: 1500
+                    }).then(() => {
+                        window.location.href = '/Activity/Index';
+                    });
+                } else {
+                    // Login ไม่สำเร็จ
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เข้าสู่ระบบไม่สำเร็จ',
+                        text: result.message || 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+                    });
+                    loginBtn.textContent = 'Login';
+                    loginBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้'
+                });
+                loginBtn.textContent = 'Login';
+                loginBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

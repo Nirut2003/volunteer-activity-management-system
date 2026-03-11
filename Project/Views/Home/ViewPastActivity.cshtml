@@ -1,0 +1,240 @@
+﻿@model List<Project.Models.ActivityModel>
+
+@{
+    ViewData["Title"] = "รูปภาพกิจกรรม";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - IT MJU</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="~/css/ViewPastActivity.css" asp-append-version="true" />
+    <link rel="icon" type="image/png"
+          href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <header class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj"
+                 alt="Logo" />
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br />
+                FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+
+        <nav class="nav">
+            <a asp-controller="Home" asp-action="Index">หน้าหลัก</a>
+            <a asp-controller="Home" asp-action="ViewNewsUR">ข่าวและกิจกรรม</a>
+
+            <div class="dropdown">
+                <a class="dropdown-toggle">บริจาค</a>
+                <div class="dropdown-content">
+                    <a asp-controller="Donation" asp-action="DonationMoney">บริจาคเงิน</a>
+                    <a asp-controller="Donation" asp-action="DonationItems">บริจาคสิ่งของ</a>
+                </div>
+            </div>
+
+            <a asp-controller="Certificate" asp-action="Index">ดูใบรับรองการบริจาค</a>
+
+            <a asp-controller="Home" asp-action="ViewPastActivity" class="active">
+                ดูรูปภาพกิจกรรม
+            </a>
+
+            <div class="dropdown">
+                <a class="dropdown-toggle">เข้าสู่ระบบ</a>
+                <div class="dropdown-content">
+                    <a asp-controller="ActivityManagerLogin" asp-action="Login">
+                        ผู้จัดการกิจกรรม
+                    </a>
+                    <a asp-controller="Student" asp-action="Login">นักศึกษา</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ================= CONTENT ================= -->
+    <main class="container page-container">
+
+        <div class="page-header text-center">
+            <h2>📸 รูปภาพกิจกรรมย้อนหลัง</h2>
+            <p>รวบรวมภาพความประทับใจจากกิจกรรมต่าง ๆ ของสาขาเทคโนโลยีสารสนเทศ</p>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">กำลังโหลด...</span>
+            </div>
+            <p class="mt-2">กำลังโหลดข้อมูล...</p>
+        </div>
+
+        <!-- Activities Container -->
+        <div id="activitiesContainer"></div>
+
+    </main>
+
+    <!-- ================= MODAL ================= -->
+    <div class="modal fade" id="imageModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content modal-image-content">
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <img id="modalImage">
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ติดต่อเรา</h3>
+                <p><i class="fas fa-map-marker-alt"></i> คณะวิทยาศาสตร์ มหาวิทยาลัยแม่โจ้</p>
+                <p><i class="fas fa-phone"></i> 053-873900</p>
+                <p><i class="fas fa-envelope"></i> it@mju.ac.th</p>
+            </div>
+
+            <div class="footer-section">
+                <h3>ลิงก์ด่วน</h3>
+                <ul>
+                    <li><a asp-controller="Home" asp-action="Index">หน้าหลัก</a></li>
+                    <li><a asp-controller="Home" asp-action="ViewNewsUR">ข่าวสาร</a></li>
+                    <li><a asp-controller="Certificate" asp-action="Index">ใบรับรอง</a></li>
+                    <li><a asp-controller="Home" asp-action="ViewPastActivity">รูปกิจกรรม</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>ติดตามเรา</h3>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/IT.Major.MJU"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/c/itsciMaejoUniversity"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            © 2025 Information Technology, Faculty of Science, Maejo University
+        </div>
+    </footer>
+
+    <!-- JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // โหลดข้อมูลกิจกรรมจาก HomeApiController
+        async function loadActivities() {
+            try {
+                // เรียก API จาก HomeApiController
+                const response = await fetch('/api/home/past-activities');
+
+                if (!response.ok) {
+                    throw new Error('ไม่สามารถโหลดข้อมูลได้');
+                }
+
+                const activities = await response.json();
+
+                // ซ่อน loading spinner
+                document.getElementById('loadingSpinner').style.display = 'none';
+
+                // แสดงผล
+                displayActivities(activities);
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loadingSpinner').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i>
+                        เกิดข้อผิดพลาดในการโหลดข้อมูล กรุณาลองใหม่อีกครั้ง
+                    </div>
+                `;
+            }
+        }
+
+        // แสดงผลกิจกรรม
+        function displayActivities(activities) {
+            const container = document.getElementById('activitiesContainer');
+
+            if (!activities || activities.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-image"></i>
+                        <p>ยังไม่มีรูปภาพกิจกรรม</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            activities.forEach(activity => {
+                html += `
+                    <section class="activity-section">
+                        <div class="activity-header">
+                            <h4>${activity.activityName || 'ไม่มีชื่อกิจกรรม'}</h4>
+                            <span class="activity-date">
+                                <i class="far fa-calendar-alt"></i>
+                                ${formatDate(activity.startDate)}
+                            </span>
+                        </div>
+                `;
+
+                if (activity.activityDetail) {
+                    html += `<p class="activity-detail">${activity.activityDetail}</p>`;
+                }
+
+                html += '<div class="row gallery-row">';
+
+                if (activity.activityImages && activity.activityImages.length > 0) {
+                    activity.activityImages.forEach(img => {
+                        html += `
+                            <div class="col-lg-3 col-md-4 col-sm-6">
+                                <div class="gallery-card">
+                                    <img src="${img.imageUrl}"
+                                         alt="Activity Image"
+                                         onclick="showImage('${img.imageUrl}')" />
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                html += '</div></section>';
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ฟอร์แมตวันที่
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            return date.toLocaleDateString('th-TH', options);
+        }
+
+        // แสดงรูปภาพใน Modal
+        function showImage(url) {
+            document.getElementById("modalImage").src = url;
+            new bootstrap.Modal(document.getElementById("imageModal")).show();
+        }
+
+        // โหลดข้อมูลเมื่อหน้าเว็บโหลดเสร็จ
+        document.addEventListener('DOMContentLoaded', loadActivities);
+    </script>
+
+</body>
+</html>

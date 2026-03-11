@@ -1,0 +1,581 @@
+﻿@model Project.Models.DonationItemViewModel
+
+@{
+    ViewData["Title"] = "ข้อมูลการบริจาคเงิน - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link rel="icon" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/ViewDonation.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900" alt="IT Logo">
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+
+        <div class="nav-group">
+            <nav class="nav-menu">
+                <a asp-controller="Activity" asp-action="Index">
+                    <i class="fas fa-home"></i> หน้าหลัก
+                </a>
+                <a asp-controller="Activity" asp-action="AddNewActivity">
+                    <i class="fas fa-plus-circle"></i> เพิ่มกิจกรรม
+                </a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropbtn">
+                        <i class="fas fa-database"></i> จัดการข้อมูล <i class="fas fa-caret-down ms-1"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        <a asp-controller="Activity" asp-action="ImportStudent">
+                            เพิ่มข้อมูลนักศึกษา
+                        </a>
+                        <a asp-controller="Activity" asp-action="AddInformation">
+                            <i class="fas fa-calendar-plus"></i> เพิ่มข้อมูลกิจกรรม
+                        </a>
+                    </div>
+                </div>
+
+                <a asp-controller="Activity" asp-action="CheckStatus">
+                    <i class="fas fa-user-check"></i> ตรวจสอบผู้สมัคร
+                </a>
+
+                <div class="dropdown">
+                    <a href="#" class="dropbtn active">
+                        <i class="fas fa-hand-holding-heart"></i> ข้อมูลบริจาค <i class="fas fa-caret-down ms-1"></i>
+                    </a>
+                    <div class="dropdown-content">
+                        <a asp-controller="Donation" asp-action="ViewDonationMoney">
+                            <i class="fas fa-coins"></i> บริจาคเงิน
+                        </a>
+                        <a asp-controller="Donation" asp-action="ViewDonationItem">
+                            <i class="fas fa-box"></i> บริจาคสิ่งของ
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="dropdown user-dropdown">
+                <a class="user-btn dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle"></i> @ViewBag.ManagerName
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <form asp-controller="ActivityManagerLogin" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <div class="content-container">
+
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="page-header-content">
+                    <div class="page-icon">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div>
+                        <h1 class="page-title">ข้อมูลการบริจาคเงิน</h1>
+                        <p class="page-subtitle">ติดตามและจัดการข้อมูลการบริจาคเงินสนับสนุนกิจกรรม</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Card -->
+            <div class="search-card">
+                <form asp-controller="ViewDonationMoney" asp-action="DonationMoney" method="get">
+                    <div class="search-form-group">
+                        <label class="search-label">
+                            <i class="fas fa-calendar-alt me-2"></i>เลือกกิจกรรม
+                        </label>
+                        <div class="search-input-group">
+                            <select name="activityId" id="activityId" class="form-select-custom" onchange="this.form.submit()">
+                                @if (Model?.Activities != null)
+                                {
+                                    foreach (var activity in Model.Activities)
+                                    {
+                                        <option value="@activity.ActivityId" selected="@(Model.SelectedActivityId == activity.ActivityId ? "selected" : null)">
+                                            @activity.ActivityName
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <button type="submit" class="btn-search">
+                                <i class="fas fa-search me-2"></i>ค้นหา
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            @if (Model?.Donations != null && Model.Donations.Any(d => d.DonationItem == "เงิน"))
+            {
+                var moneyDonations = Model.Donations.Where(d => d.DonationItem == "เงิน").ToList();
+                decimal totalAmount = moneyDonations.Sum(d => (decimal)(d.DonationAmount ?? 0));
+                int totalDonors = moneyDonations.Count;
+                decimal avgDonation = totalDonors > 0 ? totalAmount / totalDonors : 0;
+                decimal maxDonation = moneyDonations.Any() ? moneyDonations.Max(d => (decimal)(d.DonationAmount ?? 0)) : 0;
+                // แก้ไข: ตรวจสอบว่าได้ออกใบรับรองจริง (ไม่ใช่ null, empty, "ยังไม่ออก" หรือ "ไม่มีหลักฐาน")
+                int issuedCerts = moneyDonations.Count(d =>
+                !string.IsNullOrEmpty(d.TaxCertificate) &&
+                d.TaxCertificate != "ยังไม่ออก" &&
+                d.TaxCertificate != "ไม่มีหลักฐาน" &&
+                d.TaxCertificate.Contains("."));
+                var recentDonations = moneyDonations.OrderByDescending(d => d.DonationDate).Take(5).ToList();
+
+                <!-- Statistics Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-icon money">
+                                <i class="fas fa-hand-holding-usd"></i>
+                            </div>
+                            <div class="stat-card-value money-total">@totalAmount.ToString("N0")</div>
+                            <div class="stat-card-label">บาท - ยอดบริจาครวม</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-icon donors">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-card-value donor-count">@totalDonors</div>
+                            <div class="stat-card-label">ผู้บริจาคทั้งหมด</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-icon average">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-card-value">@avgDonation.ToString("N0")</div>
+                            <div class="stat-card-label">บาท - ยอดเฉลี่ย</div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-card-icon highest">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="stat-card-value">@maxDonation.ToString("N0")</div>
+                            <div class="stat-card-label">บาท - สูงสุด</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Donations & Chart -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="recent-donations">
+                            <div class="chart-title">
+                                <i class="fas fa-clock"></i>
+                                การบริจาคล่าสุด
+                            </div>
+                            @if (recentDonations.Any())
+                            {
+                                foreach (var donation in recentDonations)
+                                {
+                                    <div class="recent-item">
+                                        <div class="recent-donor">
+                                            <div class="recent-avatar">
+                                                @((donation.Donator?.Name ?? "?").Substring(0, 1))
+                                            </div>
+                                            <div class="recent-info">
+                                                <h6>@donation.Donator?.Name @donation.Donator?.Surname</h6>
+                                                <p>
+                                                    <i class="far fa-calendar me-1"></i>
+                                                    @donation.DonationDate?.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("th-TH"))
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="recent-amount">
+                                            ฿@donation.DonationAmount?.ToString("N0")
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <p class="text-center text-muted">ยังไม่มีข้อมูล</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="donation-chart">
+                            <div class="chart-title">
+                                <i class="fas fa-chart-bar"></i>
+                                สถิติการออกใบรับรอง
+                            </div>
+
+                            <div class="progress-item">
+                                <div class="progress-label">
+                                    <span><i class="fas fa-certificate me-2"></i>ออกใบรับรองแล้ว</span>
+                                    <span>@issuedCerts / @totalDonors</span>
+                                </div>
+                                <div class="progress-bar-custom">
+                                    <div class="progress-fill" style="width: @((totalDonors > 0 ? (issuedCerts * 100.0 / totalDonors) : 0).ToString("F1"))%"></div>
+                                </div>
+                            </div>
+
+                            <div class="progress-item">
+                                <div class="progress-label">
+                                    <span><i class="fas fa-hourglass-half me-2"></i>รอออกใบรับรอง</span>
+                                    <span>@(totalDonors - issuedCerts) / @totalDonors</span>
+                                </div>
+                                <div class="progress-bar-custom">
+                                    <div class="progress-fill" style="width: @((totalDonors > 0 ? ((totalDonors - issuedCerts) * 100.0 / totalDonors) : 0).ToString("F1"))%; background: linear-gradient(90deg, #ed8936 0%, #dd6b20 100%);"></div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 text-center">
+                                <div class="d-flex justify-content-around">
+                                    <div>
+                                        <h4 class="text-success mb-0">@((totalDonors > 0 ? (issuedCerts * 100.0 / totalDonors) : 0).ToString("F1"))%</h4>
+                                        <small class="text-muted">ออกแล้ว</small>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-warning mb-0">@((totalDonors > 0 ? ((totalDonors - issuedCerts) * 100.0 / totalDonors) : 0).ToString("F1"))%</h4>
+                                        <small class="text-muted">รอดำเนินการ</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Badge -->
+                <div class="results-header">
+                    <div class="info-badge">
+                        <i class="fas fa-info-circle"></i>
+                        <span>รายการบริจาคทั้งหมด: <strong>@totalDonors</strong> รายการ | ยอดรวม: <strong>@totalAmount.ToString("N2")</strong> บาท</span>
+                    </div>
+                </div>
+
+                <!-- Donations Table -->
+                <div class="table-container">
+                    <table class="table-custom">
+                        <thead>
+                            <tr>
+                                <th style="width: 4%;">#</th>
+                                <th style="width: 18%;">ผู้บริจาค</th>
+                                <th style="width: 10%;">เลขประจำตัวผู้เสียภาษี</th>
+                                <th style="width: 10%;">เบอร์โทร</th>
+                                <th style="width: 12%;">จำนวนเงิน</th>
+                                <th style="width: 10%;">วันที่บริจาค</th>
+                                <th style="width: 8%;">หลักฐาน</th>
+                                <th style="width: 14%;">สถานะใบรับรอง</th>
+                                <th style="width: 14%;">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int rowNum = 1;
+                                foreach (var donation in moneyDonations)
+                                {
+                                    // ตรวจสอบว่าได้ออกใบรับรองจริงหรือไม่
+                                    bool hasCertificate = !string.IsNullOrEmpty(donation.TaxCertificate) &&
+                                    donation.TaxCertificate != "ยังไม่ออก" &&
+                                    donation.TaxCertificate != "ไม่มีหลักฐาน" &&
+                                    donation.TaxCertificate.Contains(".");
+
+                                    // ตรวจสอบว่ามีหลักฐานการโอนหรือไม่
+                                    bool hasProof = !string.IsNullOrEmpty(donation.ProofOfTransfer) &&
+                                    donation.ProofOfTransfer != "ไม่มีหลักฐาน" &&
+                                    donation.ProofOfTransfer.Contains(".");
+
+                                    <tr>
+                                        <td class="row-number">@rowNum</td>
+                                        <td>
+                                            <div class="donor-badge">
+                                                <i class="fas fa-user"></i>
+                                                @donation.Donator?.Name @donation.Donator?.Surname
+                                            </div>
+                                        </td>
+                                        <td class="student-id">@(donation.Donator?.TaxId ?? "-")</td>
+                                        <td>@(donation.Donator?.Phone ?? "-")</td>
+                                        <td class="amount-highlight">
+                                            <i class="fas fa-coins me-1"></i>@donation.DonationAmount?.ToString("N2") ฿
+                                        </td>
+                                        <td>@donation.DonationDate?.ToString("dd MMM yyyy", new System.Globalization.CultureInfo("th-TH"))</td>
+                                        <td>
+                                            @if (hasProof)
+                                            {
+                                                <a asp-controller="Donation" asp-action="ViewDonationImages" asp-route-donationId="@donation.DonationId" target="_blank" class="btn-view">
+                                                    <i class="fas fa-image"></i> ดู
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (hasCertificate)
+                                            {
+                                                <span class="cert-status-issued">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    ออกแล้ว
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="cert-status-pending">
+                                                    <i class="fas fa-hourglass-half"></i>
+                                                    รอออกใบรับรอง
+                                                </span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (hasCertificate)
+                                            {
+                                                <a href="~/uploads/@donation.TaxCertificate" target="_blank" class="btn-action btn-view">
+                                                    <i class="fas fa-file-pdf"></i>
+                                                    ดูใบรับรอง
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <form asp-controller="Donation" asp-action="UploadDonationCertificate" method="get" class="d-inline">
+                                                    <input type="hidden" name="donationId" value="@donation.DonationId" />
+                                                    <button type="submit" class="btn-action btn-issue">
+                                                        <i class="fas fa-file-certificate"></i>
+                                                        ออกใบรับรอง
+                                                    </button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                    rowNum++;
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-secondary" style="background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);">
+                                <td colspan="4" class="text-end fw-bold" style="font-size: 1.1rem;">
+                                    <i class="fas fa-calculator me-2"></i>รวมยอดเงินบริจาคทั้งหมด:
+                                </td>
+                                <td class="fw-bold" style="font-size: 1.3rem; color: #48bb78;">
+                                    <i class="fas fa-coins me-1"></i>@totalAmount.ToString("N2") ฿
+                                </td>
+                                <td colspan="4"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <h3>ยังไม่มีข้อมูลการบริจาคเงิน</h3>
+                    <p>ยังไม่มีรายการบริจาคเงินสำหรับกิจกรรมนี้ในขณะนี้</p>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <p>© 2025 Information Technology, Faculty of Science, Maejo University</p>
+            <div class="footer-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-line"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/donationHub")
+                .build();
+
+            connection.on("DonationAdded", function (data) {
+
+                const selectedActivityId = document.getElementById("activityId")?.value;
+
+                if (selectedActivityId && data.activityId != selectedActivityId)
+                    return;
+
+                addDonationRow(data);
+                updateStatistics(data);
+                updateRecentDonation(data);
+            });
+
+            connection.start()
+                .then(() => console.log("DonationHub Connected"))
+                .catch(err => console.error(err.toString()));
+        });
+        function addDonationRow(data) {
+
+            const tableBody = document.querySelector(".table-custom tbody");
+            if (!tableBody) return;
+
+            const currentRows = tableBody.querySelectorAll("tr").length;
+
+            const hasProof = data.proofOfTransfer &&
+                data.proofOfTransfer !== "ไม่มีหลักฐาน" &&
+                data.proofOfTransfer.includes(".");
+
+            const hasCertificate = data.taxCertificate &&
+                data.taxCertificate !== "ยังไม่ออก" &&
+                data.taxCertificate !== "ไม่มีหลักฐาน" &&
+                data.taxCertificate.includes(".");
+
+            const newRow = document.createElement("tr");
+
+            newRow.innerHTML = `
+                <td class="row-number">${currentRows + 1}</td>
+
+                <td>
+                    <div class="donor-badge">
+                        <i class="fas fa-user"></i>
+                        ${data.donorName}
+                    </div>
+                </td>
+
+                <td>${data.taxId ?? "-"}</td>
+                <td>${data.phone ?? "-"}</td>
+
+                <td class="amount-highlight">
+                    <i class="fas fa-coins me-1"></i>
+                    ${Number(data.amount).toLocaleString()} ฿
+                </td>
+
+                <td>${data.donationDate ?? "-"}</td>
+
+                <td>
+                    ${hasProof
+                        ? `<a href="/Donation/ViewDonationImages?donationId=${data.donationId}" target="_blank" class="btn-view">
+                                <i class="fas fa-image"></i> ดู
+                           </a>`
+                        : `<span class="text-muted">-</span>`}
+                </td>
+
+                <td>
+                    ${hasCertificate
+                        ? `<span class="cert-status-issued">
+                                <i class="fas fa-check-circle"></i> ออกแล้ว
+                           </span>`
+                        : `<span class="cert-status-pending">
+                                <i class="fas fa-hourglass-half"></i> รอออกใบรับรอง
+                           </span>`}
+                </td>
+
+                <td>
+                    ${hasCertificate
+                        ? `<a href="/uploads/${data.taxCertificate}" target="_blank" class="btn-action btn-view">
+                                <i class="fas fa-file-pdf"></i> ดูใบรับรอง
+                           </a>`
+                        : `<form action="/Donation/UploadDonationCertificate" method="get" class="d-inline">
+                                <input type="hidden" name="donationId" value="${data.donationId}" />
+                                <button type="submit" class="btn-action btn-issue">
+                                    <i class="fas fa-file-certificate"></i> ออกใบรับรอง
+                                </button>
+                           </form>`}
+                </td>
+            `;
+
+            tableBody.prepend(newRow);
+        }
+
+        function updateStatistics(data) {
+
+            const totalCard = document.querySelector(".money-total");
+            const donorCard = document.querySelector(".donor-count");
+            const avgCard = document.querySelectorAll(".stat-card-value")[2];
+            const maxCard = document.querySelectorAll(".stat-card-value")[3];
+            const footerTotal = document.querySelector("tfoot td:nth-child(5)");
+
+            if (!totalCard) return;
+
+            let currentTotal = parseFloat(totalCard.innerText.replace(/,/g, ""));
+            let newTotal = currentTotal + parseFloat(data.amount);
+            totalCard.innerText = newTotal.toLocaleString();
+
+            if (footerTotal)
+                footerTotal.innerHTML = `<i class="fas fa-coins me-1"></i>${newTotal.toLocaleString()} ฿`;
+
+            if (donorCard) {
+                let currentDonor = parseInt(donorCard.innerText);
+                donorCard.innerText = currentDonor + 1;
+
+                if (avgCard) {
+                    let avg = newTotal / (currentDonor + 1);
+                    avgCard.innerText = avg.toLocaleString(undefined, { maximumFractionDigits: 0 });
+                }
+            }
+
+            if (maxCard) {
+                let currentMax = parseFloat(maxCard.innerText.replace(/,/g, ""));
+                if (parseFloat(data.amount) > currentMax) {
+                    maxCard.innerText = parseFloat(data.amount).toLocaleString();
+                }
+            }
+        }
+
+        function updateRecentDonation(data) {
+
+        const recentContainer = document.querySelector(".recent-donations");
+        const listContainer = recentContainer.querySelectorAll(".recent-item");
+            if (!recentContainer) return;
+
+            const firstChar = data.donorName?.charAt(0) ?? "?";
+
+            const newItem = document.createElement("div");
+            newItem.classList.add("recent-item");
+
+            newItem.innerHTML = `
+                <div class="recent-donor">
+                    <div class="recent-avatar">${firstChar}</div>
+                    <div class="recent-info">
+                        <h6>${data.donorName}</h6>
+                        <p><i class="far fa-calendar me-1"></i>${data.donationDate}</p>
+                    </div>
+                </div>
+                <div class="recent-amount">
+                    ฿${Number(data.amount).toLocaleString()}
+                </div>
+            `;
+
+            const oldItems = recentContainer.querySelectorAll(".recent-item");
+            if (oldItems.length >= 5)
+                oldItems[oldItems.length - 1].remove();
+
+            recentContainer.insertBefore(newItem, listContainer[0]);
+        }
+    </script>
+</body>
+</html>

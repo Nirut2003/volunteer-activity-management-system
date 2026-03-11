@@ -1,0 +1,174 @@
+﻿@model Project.Models.NewsModel
+
+@{
+    ViewData["Title"] = Model.NewsTitle + " - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"]</title>
+
+    <link rel="icon" type="image/png"
+          href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/Detail.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" alt="Logo" />
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br />
+                FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <nav class="nav">
+            <a asp-controller="Home" asp-action="Index">หน้าหลัก</a>
+            <a asp-controller="News" asp-action="Index">ข่าวและกิจกรรม</a>
+
+            <div class="dropdown">
+                <a class="dropdown-toggle">บริจาค</a>
+                <div class="dropdown-content">
+                    <a asp-controller="Donation" asp-action="DonationMoney">บริจาคเงิน</a>
+                    <a asp-controller="Donation" asp-action="DonationItems">บริจาคสิ่งของ</a>
+                </div>
+            </div>
+
+            <a asp-controller="Certificate" asp-action="Index">ดูใบรับรองการบริจาค</a>
+            <a href="viewpastActivity">ดูรูปภาพกิจกรรม</a>
+
+            <div class="dropdown">
+                <a class="dropdown-toggle">เข้าสู่ระบบ</a>
+                <div class="dropdown-content">
+                    <a asp-controller="ActivityManagerLogin" asp-action="Login">ผู้จัดการกิจกรรม</a>
+                    <a asp-controller="Student" asp-action="Login">นักศึกษา</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+
+                <!-- Back Button -->
+                <a asp-controller="Home" asp-action="ViewnewsUR" class="btn btn-outline-secondary mb-4">
+                    <i class="fas fa-arrow-left me-2"></i>กลับไปหน้าข่าวทั้งหมด
+                </a>
+
+                <!-- News Card -->
+                <div class="card shadow-lg border-0">
+                    <div class="card-body p-4">
+
+                        <!-- News Type -->
+                        <span class="badge bg-primary mb-3">
+                            <i class="fas fa-tag me-1"></i>@Model.NewsType
+                        </span>
+
+                        <!-- Title -->
+                        <h1 class="news-title fw-bold mb-3">
+                            @Model.NewsTitle
+                        </h1>
+
+                        <!-- Meta -->
+                        <div class="news-meta d-flex gap-3 mb-4 text-muted">
+                            <span>
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                @Model.NewsDate.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("th-TH"))
+                            </span>
+                            <span>
+                                <i class="fas fa-folder me-1"></i>
+                                @Model.Activity?.ActivityName
+                            </span>
+                        </div>
+
+                        <hr />
+
+                        <!-- News Images -->
+                        @if (Model.NewsImages != null && Model.NewsImages.Count > 0)
+                        {
+                            var mainImage = Model.NewsImages.First();
+                            var otherImages = Model.NewsImages.Skip(1).ToList();
+
+                            <div class="main-image-wrapper mb-3">
+                                <img id="mainNewsImage"
+                                     src="@Url.Content(mainImage.ImageUrl)"
+                                     class="main-news-image" />
+                            </div>
+
+                            @if (otherImages.Count > 0)
+                            {
+                                <div class="d-flex gap-2 overflow-auto pb-2">
+                                    @foreach (var img in otherImages)
+                                    {
+                                        <img src="@Url.Content(img.ImageUrl)"
+                                             class="news-thumb"
+                                             onclick="changeMainImage(this.src)" />
+                                    }
+                                </div>
+                            }
+                        }
+
+                        <!-- Content -->
+                        <div class="news-content mt-4">
+                            @Model.NewsContent
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Share -->
+                        @{
+                            var currentUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+                            var encodedUrl = System.Net.WebUtility.UrlEncode(currentUrl);
+                            var encodedTitle = System.Net.WebUtility.UrlEncode(Model.NewsTitle);
+                        }
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">
+                                <i class="fas fa-share-alt me-2"></i>แชร์ข่าวนี้
+                            </span>
+                            <div class="d-flex gap-2">
+                                <a href="https://www.facebook.com/sharer/sharer.php?u=@encodedUrl"
+                                   target="_blank" class="btn btn-sm btn-primary">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="https://twitter.com/intent/tweet?url=@encodedUrl&text=@encodedTitle"
+                                   target="_blank" class="btn btn-sm btn-info text-white">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="https://line.me/R/msg/text/?@encodedTitle @encodedUrl"
+                                   target="_blank" class="btn btn-sm btn-success">
+                                    <i class="fab fa-line"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer py-3 bg-dark text-white text-center">
+        © 2025 IT MJU. สงวนลิขสิทธิ์.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function changeMainImage(src) {
+            document.getElementById("mainNewsImage").src = src;
+        }
+    </script>
+
+</body>
+</html>

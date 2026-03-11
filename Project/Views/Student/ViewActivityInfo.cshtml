@@ -1,0 +1,253 @@
+﻿@{
+    ViewData["Title"] = "ข้อมูลกิจกรรม - IT MJU";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+
+    <link rel="icon" type="image/png" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="~/css/ViewActivityInfo.css" asp-append-version="true" />
+    
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-container">
+            <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" alt="IT Logo">
+            <div class="logo-text">
+                INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+            </div>
+        </div>
+        <div class="nav">
+            <a asp-controller="Student" asp-action="Participate">หน้าหลัก</a>
+            <a asp-controller="News" asp-action="ViewNewsUR">ข่าวและกิจกรรม</a>
+            <a asp-controller="Student" asp-action="Participate">เข้าร่วมกิจกรรม</a>
+            <a asp-controller="Student" asp-action="ViewActivityInfo">ข้อมูลการดำเนินกิจกรรม</a>
+
+            <div class="dropdown ms-3">
+                <a class="btn btn-light d-flex align-items-center dropdown-toggle"
+                   href="#" role="button" id="userMenu" data-bs-toggle="dropdown"
+                   aria-expanded="false" style="color:#000; font-weight:bold;">
+                    <i class="fas fa-user-circle me-2"></i> @ViewBag.FullName
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                    <li>
+                        <a href="#" class="dropdown-item text-danger" onclick="handleLogout(event)">
+                            <i class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <h2 class="mb-4 text-center" style="color:#343a40;">ดูข้อมูลกิจกรรม</h2>
+
+        <div class="card p-4 shadow-sm mb-4">
+            <div class="mb-4">
+                <label class="form-label fw-bold">เลือกกิจกรรม:</label>
+                <select id="activitySelect" class="form-select w-50">
+                    <option value="">-- โหลดกิจกรรม --</option>
+                </select>
+            </div>
+
+            <div id="loadingState" class="loading" style="display: none;">
+                <div class="spinner-border text-danger" role="status">
+                    <span class="visually-hidden">กำลังโหลด...</span>
+                </div>
+                <p class="mt-2">กำลังโหลดข้อมูล...</p>
+            </div>
+
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <i class="fas fa-inbox text-muted"></i>
+                <p>ไม่มีข้อมูลกิจกรรม</p>
+            </div>
+
+            <div id="tableContainer" class="table-responsive" style="display: none;">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>รายละเอียด</th>
+                            <th>ไฟล์</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityInfoTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2025 Information Technology, Faculty of Science, Maejo University
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadActivities();
+        });
+
+        // ✅ ดึงรายการกิจกรรมจาก StudentApiController
+        async function loadActivities() {
+            try {
+                const response = await fetch('/api/Student/activities');
+                if (!response.ok) throw new Error('Failed to load activities');
+
+                const activities = await response.json();
+                const selectElement = document.getElementById('activitySelect');
+
+                selectElement.innerHTML = '<option value="">-- เลือกกิจกรรม --</option>';
+
+                activities.forEach(activity => {
+                    const option = document.createElement('option');
+                    option.value = activity.activityId;
+                    option.textContent = activity.activityName;
+                    selectElement.appendChild(option);
+                });
+
+                if (activities.length > 0) {
+                    selectElement.value = activities[0].activityId;
+                    await loadActivityInfo(activities[0].activityId);
+                } else {
+                    showEmptyState();
+                }
+
+                selectElement.addEventListener('change', async function() {
+                    const activityId = this.value;
+                    if (activityId) {
+                        await loadActivityInfo(activityId);
+                    } else {
+                        hideAllStates();
+                    }
+                });
+
+            } catch (error) {
+                console.error('Error loading activities:', error);
+                Swal.fire('ผิดพลาด', 'ไม่สามารถโหลดรายการกิจกรรมได้', 'error');
+            }
+        }
+
+        // ✅ โหลดข้อมูล ActivityInfo จาก StudentApiController
+        async function loadActivityInfo(activityId) {
+            if (!activityId) return;
+
+            showLoading();
+
+            try {
+                const response = await fetch(`/api/Student/activity-info/${activityId}`);
+                if (!response.ok) throw new Error('Failed to load activity info');
+
+                const infoList = await response.json();
+
+                if (infoList.length === 0) {
+                    showEmptyState();
+                } else {
+                    displayActivityInfo(infoList);
+                }
+
+            } catch (error) {
+                console.error('Error loading activity info:', error);
+                Swal.fire('ผิดพลาด', 'ไม่สามารถโหลดข้อมูลกิจกรรมได้', 'error');
+                showEmptyState();
+            }
+        }
+
+        function displayActivityInfo(infoList) {
+            const tbody = document.getElementById('activityInfoTableBody');
+            tbody.innerHTML = '';
+
+            infoList.forEach(info => {
+                const row = document.createElement('tr');
+
+                const detailCell = document.createElement('td');
+                detailCell.textContent = info.detail;
+                row.appendChild(detailCell);
+
+                const fileCell = document.createElement('td');
+                if (info.filePath && info.filePath !== 'no-file') {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = info.filePath;
+                    downloadLink.target = '_blank';
+                    downloadLink.className = 'btn btn-sm btn-success';
+                    downloadLink.innerHTML = '<i class="fas fa-download me-1"></i> ดาวน์โหลด';
+                    fileCell.appendChild(downloadLink);
+                } else {
+                    fileCell.textContent = '-';
+                    fileCell.className = 'text-center text-muted';
+                }
+                row.appendChild(fileCell);
+
+                tbody.appendChild(row);
+            });
+
+            showTable();
+        }
+
+        function showLoading() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'none';
+        }
+
+        function showEmptyState() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'block';
+            document.getElementById('tableContainer').style.display = 'none';
+        }
+
+        function showTable() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'block';
+        }
+
+        function hideAllStates() {
+            document.getElementById('loadingState').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('tableContainer').style.display = 'none';
+        }
+
+        // ✅ Logout เรียก StudentApiController
+        async function handleLogout(event) {
+            event.preventDefault();
+
+            const result = await Swal.fire({
+                title: 'ยืนยันออกจากระบบ?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'ออกจากระบบ',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#d33'
+            });
+
+            if (result.isConfirmed) {
+                try {
+                    const response = await fetch('/api/Student/logout', { method: 'POST' });
+
+                    if (response.ok) {
+                        window.location.href = '/Student/Login';
+                    } else {
+                        Swal.fire('Error', 'ไม่สามารถออกจากระบบได้', 'error');
+                    }
+                } catch (error) {
+                    console.error('Logout error:', error);
+                    Swal.fire('Error', 'เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

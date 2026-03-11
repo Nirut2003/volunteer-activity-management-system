@@ -1,0 +1,330 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "ลงทะเบียนเข้าร่วมกิจกรรม";
+}
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>รายละเอียดกิจกรรม - IT MJU</title>
+    <link rel="icon" type="image/png" href="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="~/css/Participate.css" asp-append-version="true" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+    <div class="content-wrapper">
+        <div class="header">
+            <div class="logo-container">
+                <img src="https://yt3.googleusercontent.com/ytc/AIdro_mgk0hsOIeDApQdryEgfQ0MuERaMx_Z1ebeHXceqTl3JA=s900-c-k-c0x00ffffff-no-rj" />
+                <div class="logo-text">
+                    INFORMATION TECHNOLOGY<br>FACULTY OF SCIENCE, MAEJO UNIVERSITY
+                </div>
+            </div>
+
+            <div class="nav">
+                <a asp-controller="Student" asp-action="Participate">หน้าหลัก</a>
+                <a asp-controller="News" asp-action="ViewNewsUR">ข่าวและกิจกรรม</a>
+                <a asp-controller="Student" asp-action="Participate">เข้าร่วมกิจกรรม</a>
+                <a asp-controller="Student" asp-action="ViewActivityInfo">ข้อมูลการดำเนินกิจกรรม</a>
+                <div class="dropdown ms-3">
+                    <a class="nav-user dropdown-toggle" data-bs-toggle="dropdown" role="button">
+                        <i class="fas fa-user-circle me-2"></i> @ViewBag.FullName
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a href="#" class="dropdown-item text-danger" onclick="handleLogout(event)">
+                                <i class="fas fa-sign-out-alt me-2"></i> ออกจากระบบ
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="page-header">
+                <h1 class="page-title"><i class="fas fa-calendar-alt me-3"></i>ลงทะเบียนเข้าร่วมกิจกรรม</h1>
+                <p class="page-description">เลือกกิจกรรมที่คุณสนใจและลงทะเบียนเข้าร่วม</p>
+            </div>
+
+            <div class="select-activity-card">
+                <label for="activitySelect" class="form-label"><i class="fas fa-list me-2"></i>เลือกกิจกรรม</label>
+                <select class="form-select" id="activitySelect" onchange="loadActivityDetail(this.value)">
+                    <option value="">-- กำลังโหลดรายการกิจกรรม --</option>
+                </select>
+            </div>
+
+            <div id="activityContent" style="display:none;">
+                <div class="activity-container">
+
+                    <div class="activity-main-card">
+                        <div class="activity-header-section">
+                            <div class="activity-status-badge" id="statusBadge"></div>
+
+                            <h2 class="activity-name">
+                                <i class="fas fa-star me-2" style="color: #fbbf24;"></i>
+                                <span id="activityName"></span>
+                            </h2>
+
+                            <div class="activity-info-grid">
+                                <div class="info-item">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <div><small>สถานที่</small><strong id="activityLocation">-</strong></div>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-calendar"></i>
+                                    <div><small>วันที่</small><strong id="activityDate">-</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="activity-detail-section">
+                            <h3 class="section-header"><i class="fas fa-info-circle me-2"></i>รายละเอียดกิจกรรม</h3>
+                            <p class="activity-detail-text" id="activityDesc"></p>
+                        </div>
+
+                        <div class="activity-gallery-section" id="gallerySection" style="display:none;">
+                            <h3 class="section-header"><i class="fas fa-images me-2"></i>รูปภาพกิจกรรม</h3>
+                            <div class="activity-gallery" id="galleryContainer"></div>
+                        </div>
+
+                        <div class="activity-action-section" id="actionSection">
+                        </div>
+                    </div>
+
+                    <div class="activity-sidebar">
+                        <div class="sidebar-card timeline-card">
+                            <h4 class="sidebar-title"><i class="fas fa-clock me-2"></i>กำหนดการ</h4>
+                            <div class="timeline">
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <strong>08:30 - 09:00</strong>
+                                        <p>ลงทะเบียนและรับเอกสาร</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-dot"></div>
+                                    <div class="timeline-content">
+                                        <strong>09:00 - 10:30</strong>
+                                        <p>บรรยายพิเศษ</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-card benefits-card">
+                            <h4 class="sidebar-title"><i class="fas fa-gift me-2"></i>สิ่งที่คุณจะได้รับ</h4>
+                            <ul class="benefits-list">
+                                <li><i class="fas fa-certificate"></i> <span>ใบประกาศนียบัตร</span></li>
+                                <li><i class="fas fa-book"></i> <span>เอกสารประกอบการบรรยาย</span></li>
+                                <li><i class="fas fa-utensils"></i> <span>อาหารว่างและเครื่องดื่ม</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-activity-message" id="noActivityMsg">
+                <i class="fas fa-hand-pointer"></i>
+                <h3>กรุณาเลือกกิจกรรม</h3>
+                <p>เลือกกิจกรรมจากรายการด้านบนเพื่อดูรายละเอียด</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>© 2025 Information Technology, Faculty of Science, Maejo University</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. ทำงานเมื่อโหลดหน้าเสร็จ
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDropdown();
+        });
+
+        // 2. โหลดรายชื่อกิจกรรมใส่ Dropdown
+        async function loadDropdown() {
+            try {
+                const res = await fetch('/api/Student/activities');
+                if (!res.ok) throw new Error("Load activities failed");
+
+                const activities = await res.json();
+                const select = document.getElementById('activitySelect');
+                select.innerHTML = '<option value="">-- กรุณาเลือกกิจกรรม --</option>';
+
+                if (activities.length > 0) {
+                    activities.forEach(ac => {
+                        const option = document.createElement('option');
+                        option.value = ac.activityId;
+                        option.text = ac.activityName;
+                        select.appendChild(option);
+                    });
+
+                    // เลือกกิจกรรมแรกให้อัตโนมัติ (ถ้ามี)
+                     if(activities.length > 0) {
+                        select.value = activities[0].activityId;
+                        loadActivityDetail(activities[0].activityId);
+                     }
+                } else {
+                    select.innerHTML = '<option value="">ไม่มีกิจกรรมในขณะนี้</option>';
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', 'ไม่สามารถโหลดรายชื่อกิจกรรมได้', 'error');
+            }
+        }
+
+        // 3. โหลดรายละเอียดกิจกรรม
+        async function loadActivityDetail(id) {
+            if (!id) {
+                document.getElementById('activityContent').style.display = 'none';
+                document.getElementById('noActivityMsg').style.display = 'block';
+                return;
+            }
+
+            try {
+                Swal.showLoading(); // แสดง Loading
+
+                const res = await fetch(`/api/Student/activities/${id}`);
+                if(!res.ok) throw new Error("API Error");
+
+                const data = await res.json();
+                const ac = data.activity;
+
+                // Render ข้อมูล
+                document.getElementById('activityName').innerText = ac.activityName;
+                document.getElementById('activityLocation').innerText = ac.activityLocation || '-';
+
+                const date = new Date(ac.startDate);
+                const thaiDate = date.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+                document.getElementById('activityDate').innerText = thaiDate;
+                document.getElementById('activityDesc').innerText = ac.activityDetail || '-';
+
+                // Render รูปภาพ
+                const galleryDiv = document.getElementById('galleryContainer');
+                galleryDiv.innerHTML = '';
+                if (data.images && data.images.length > 0) {
+                    document.getElementById('gallerySection').style.display = 'block';
+                    data.images.forEach(img => {
+                        galleryDiv.innerHTML += `
+                            <div class="gallery-item">
+                                <img src="${img.imageUrl}" alt="Activity Image" />
+                            </div>`;
+                    });
+                } else {
+                    document.getElementById('gallerySection').style.display = 'none';
+                }
+
+                // Render ปุ่ม Action
+                const actionDiv = document.getElementById('actionSection');
+                const badgeDiv = document.getElementById('statusBadge');
+
+                if (data.isRegistered) {
+                    badgeDiv.innerHTML = `<span class="badge-registered"><i class="fas fa-check-circle"></i> ลงทะเบียนแล้ว</span>`;
+                    actionDiv.innerHTML = `
+                        <div class="success-message">
+                            <i class="fas fa-check-circle"></i>
+                            <div><strong>คุณได้ลงทะเบียนเข้าร่วมกิจกรรมนี้แล้ว</strong><p>กรุณารอประกาศรายชื่อผู้มีสิทธิ์เข้าร่วม</p></div>
+                        </div>`;
+                } else {
+                    badgeDiv.innerHTML = `<span class="badge-available"><i class="fas fa-calendar-plus"></i> เปิดรับสมัคร</span>`;
+                    // 🔥 จุดสำคัญ: ปุ่มนี้จะเรียกฟังก์ชัน registerActivity
+                    actionDiv.innerHTML = `
+                        <button class="btn-register" onclick="registerActivity(${ac.activityId})">
+                            <i class="fas fa-user-plus me-2"></i> ลงทะเบียนเข้าร่วมกิจกรรม
+                        </button>
+                        <p class="register-note"><i class="fas fa-info-circle me-1"></i> กรุณาตรวจสอบข้อมูลให้ถูกต้องก่อนลงทะเบียน</p>`;
+                }
+
+                document.getElementById('activityContent').style.display = 'block';
+                document.getElementById('noActivityMsg').style.display = 'none';
+                Swal.close();
+
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', 'ไม่สามารถโหลดข้อมูลกิจกรรมได้', 'error');
+            }
+        }
+
+        // 4. ฟังก์ชันกดปุ่มลงทะเบียน (ที่เคยหายไป) ✅
+        async function registerActivity(id) {
+            Swal.fire({
+                title: 'ยืนยันการลงทะเบียน?',
+                text: "คุณต้องการเข้าร่วมกิจกรรมนี้ใช่หรือไม่",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'ยืนยัน',
+                cancelButtonText: 'ยกเลิก'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const res = await fetch('/api/Student/register', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ activityId: id })
+                        });
+
+                        // เช็คว่า Response เป็น JSON หรือไม่
+                        const contentType = res.headers.get("content-type");
+                        if (!contentType || !contentType.includes("application/json")) {
+                             throw new Error("Server response is not JSON");
+                        }
+
+                        const result = await res.json();
+
+                        if (res.ok) {
+                            Swal.fire('สำเร็จ', result.message, 'success');
+                            loadActivityDetail(id); // รีเฟรชหน้า
+                        } else if (res.status === 409) {
+                            Swal.fire('แจ้งเตือน', result.message, 'warning');
+                        } else {
+                            Swal.fire('ผิดพลาด', result.message || 'เกิดข้อผิดพลาด', 'error');
+                        }
+                    } catch (err) {
+                        console.error(err);
+                        Swal.fire('Error', 'เกิดข้อผิดพลาดในการเชื่อมต่อ หรือ Server Error', 'error');
+                    }
+                }
+            });
+        }
+
+        // 5. ฟังก์ชันออกจากระบบ
+        async function handleLogout(event) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'ยืนยันออกจากระบบ?',
+                text: "คุณต้องการออกจากระบบใช่หรือไม่",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'ออกจากระบบ',
+                cancelButtonText: 'ยกเลิก'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    try {
+                        const response = await fetch('/api/Student/logout', { method: 'POST' });
+                        if (response.ok) {
+                            window.location.href = '/Student/Login';
+                        } else {
+                            Swal.fire('Error', 'ไม่สามารถออกจากระบบได้', 'error');
+                        }
+                    } catch (error) {
+                        Swal.fire('Error', 'เกิดข้อผิดพลาดในการเชื่อมต่อ', 'error');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
